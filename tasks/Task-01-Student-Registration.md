@@ -66,7 +66,3 @@ Before opening the Pull Request, make sure that:
 - [ ] `Task-01-StudentRegistration/README.md` explains how to set up and run the project.
 - [ ] Screenshots of each screen are attached to the PR.
 
-## Bonus (optional)
-- Use the **MVVM** pattern (ViewModels and `ICommand`) instead of code-behind.
-- Add search/filter on the View Students screen.
-- Show validation errors next to each field (`INotifyDataErrorInfo`).
