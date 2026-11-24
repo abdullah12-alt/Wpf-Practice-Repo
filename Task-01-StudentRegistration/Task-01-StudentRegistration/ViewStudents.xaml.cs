@@ -18,6 +18,7 @@ namespace Task_01_StudentRegistration
     /// </summary>
     public partial class ViewStudents : UserControl
     {
+        private readonly StudentService _studentService = new();
         public ViewStudents()
         {
             InitializeComponent();
