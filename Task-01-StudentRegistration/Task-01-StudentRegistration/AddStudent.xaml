@@ -1,0 +1,90 @@
+﻿<UserControl x:Class="Task_01_StudentRegistration.AddStudent"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:Task_01_StudentRegistration"
+             mc:Ignorable="d"
+             d:DesignHeight="450" d:DesignWidth="800">
+    <Grid Background="{DynamicResource {x:Static SystemColors.ControlLightBrushKey}}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <Grid Width="640" Margin="0,10,0,10" HorizontalAlignment="Center">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="20"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.ColumnSpan="3" Text="Add Student" FontSize="30"
+                           HorizontalAlignment="Center" Margin="0,0,0,10"/>
+
+                <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,0,6">
+                    <TextBlock Text="First Name *"/>
+                    <TextBox x:Name="FirstNameBox" Height="26" FontSize="13"
+                             VerticalContentAlignment="Center" MaxLength="50"/>
+                </StackPanel>
+                <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,6">
+                    <TextBlock Text="Last Name *"/>
+                    <TextBox x:Name="LastNameBox" Height="26" FontSize="13"
+                             VerticalContentAlignment="Center" MaxLength="50"/>
+                </StackPanel>
+
+                <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,0,6">
+                    <TextBlock Text="Email *"/>
+                    <TextBox x:Name="EmailBox" Height="26" FontSize="13"
+                             VerticalContentAlignment="Center" MaxLength="254"/>
+                </StackPanel>
+                <StackPanel Grid.Row="2" Grid.Column="2" Margin="0,0,0,6">
+                    <TextBlock Text="Phone *"/>
+                    <TextBox x:Name="PhoneBox" Height="26" FontSize="13"
+                             VerticalContentAlignment="Center" MaxLength="20"/>
+                </StackPanel>
+
+                <StackPanel Grid.Row="3" Grid.Column="0" Margin="0,0,0,6">
+                    <TextBlock Text="Date of Birth *"/>
+                    <DatePicker x:Name="DobPicker" Height="26" FontSize="13"
+                                VerticalContentAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Grid.Row="3" Grid.Column="2" Margin="0,0,0,6">
+                    <TextBlock Text="Gender *"/>
+                    <ComboBox x:Name="GenderBox" Height="26" FontSize="13"
+                              VerticalContentAlignment="Center">
+                        <ComboBoxItem Content="Male"/>
+                        <ComboBoxItem Content="Female"/>
+                        <ComboBoxItem Content="Other"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <StackPanel Grid.Row="4" Grid.ColumnSpan="3" Margin="0,0,0,6">
+                    <TextBlock Text="Course *"/>
+                    <TextBox x:Name="CourseBox" Height="26" FontSize="13"
+                             VerticalContentAlignment="Center" MaxLength="100"/>
+                </StackPanel>
+
+                <StackPanel Grid.Row="5" Grid.ColumnSpan="3" Margin="0,0,0,12">
+                    <TextBlock Text="Address *"/>
+                    <TextBox x:Name="AddressBox" Height="48" FontSize="13"
+                             TextWrapping="Wrap" AcceptsReturn="True"
+                             VerticalScrollBarVisibility="Auto" MaxLength="250"/>
+                </StackPanel>
+
+                <StackPanel Grid.Row="6" Grid.ColumnSpan="3" Orientation="Horizontal"
+                            HorizontalAlignment="Center">
+                    <Button x:Name="SaveButton" Content="Save" Width="171" Height="40"
+                            FontSize="16" Margin="0,0,20,0"/>
+                    <Button x:Name="ClearButton" Content="Clear" Width="171" Height="40"
+                            FontSize="16"/>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
