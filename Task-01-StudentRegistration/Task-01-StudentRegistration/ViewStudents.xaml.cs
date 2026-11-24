@@ -23,5 +23,25 @@ namespace Task_01_StudentRegistration
         {
             InitializeComponent();
         }
+        private async Task LoadStudentsAsync()
+        {
+            try
+            {
+                var students = await _studentService.GetAllStudentsAsync();
+                StudentsGrid.ItemsSource = students;
+            }
+            catch (StudentServiceException ex)
+            {
+                MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            catch (Exception)
+            {
+                MessageBox.Show("An unexpected error occurred. Please try again later.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+        private async void UserControl_Loaded(object sender, RoutedEventArgs e)
+        {
+            await LoadStudentsAsync();
+        }
     }
 }
