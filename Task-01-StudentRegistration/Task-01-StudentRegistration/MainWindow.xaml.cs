@@ -32,5 +32,17 @@ namespace Task_01_StudentRegistration
             };
             window.ShowDialog();
         }
+
+        private void ViewStudentsButton_Click(object sender, RoutedEventArgs e)
+        {
+            var window = new Window
+            {
+                Title = "View Students",
+                Content = new ViewStudents(),
+                Width = 800,
+                Height = 450
+            };
+            window.ShowDialog();
+        }
     }
 }
