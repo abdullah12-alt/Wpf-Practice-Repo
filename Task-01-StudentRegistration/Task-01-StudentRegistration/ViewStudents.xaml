@@ -31,6 +31,8 @@
 
         <StackPanel Grid.Row="2" Orientation="Horizontal"
                  HorizontalAlignment="Center" Margin="0,0,0,15">
+            <Button x:Name="DetailsButton" Content="View Details" Width="140" Height="36"
+                FontSize="14" Margin="0,0,15,0" Click="DetailsButton_Click"/>
             <Button x:Name="RefreshButton" Content="Refresh" Width="140" Height="36"
                  FontSize="14" Click="RefreshButton_Click"/>
 

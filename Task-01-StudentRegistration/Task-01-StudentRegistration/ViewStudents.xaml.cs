@@ -39,6 +39,11 @@ namespace Task_01_StudentRegistration
                 MessageBox.Show("An unexpected error occurred. Please try again later.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
+        private void OpenStudentDetails(Student student)
+        {
+            StudentDetails detailsWindow = new StudentDetails(student);
+            detailsWindow.ShowDialog();
+        }
         private async void UserControl_Loaded(object sender, RoutedEventArgs e)
         {
             await LoadStudentsAsync();
@@ -47,6 +52,18 @@ namespace Task_01_StudentRegistration
         private async void RefreshButton_Click(object sender, RoutedEventArgs e)
         {
             await LoadStudentsAsync();
+        }
+        
+        private void DetailsButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (StudentsGrid.SelectedItem is Student selectedStudent)
+            {
+                OpenStudentDetails(selectedStudent);
+            }
+            else
+            {
+                MessageBox.Show("Please select a student to view details.", "Information", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
         }
     }
 }

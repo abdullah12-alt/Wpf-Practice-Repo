@@ -17,9 +17,17 @@ namespace Task_01_StudentRegistration
     /// </summary>
     public partial class StudentDetails : Window
     {
-        public StudentDetails()
+        public StudentDetails(Student student)
         {
             InitializeComponent();
+            IdText.Text = student.Id.ToString();
+            NameText.Text = student.FullName;
+            EmailText.Text = student.Email;
+            PhoneText.Text = student.PhoneNumber;
+            DobText.Text = student.DateOfBirth.ToString("dd/MM/yyyy");
+            GenderText.Text = student.Gender.ToString();
+            CourseText.Text = student.Course;
+            AddressText.Text = student.Address;
         }
     }
 }
