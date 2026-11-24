@@ -82,5 +82,21 @@ namespace Task_01_StudentRegistration
                 throw new StudentServiceException(GenericErrorMessage);
             }
         }
+        public async Task<List<Student>> GetAllStudentsAsync()
+        {
+            try
+            {
+                using var context = new StudentContext();
+                return await context.Students.OrderBy(s => s.Id).ToListAsync();
+            }
+            catch (SqlException)
+            {
+                throw new StudentServiceException(DbDownErrorMessage);
+            }
+            catch (Exception)
+            {
+                throw new StudentServiceException(GenericErrorMessage);
+            }
+        }
     }
 }
