@@ -20,5 +20,18 @@ namespace Task_01_StudentRegistration
         {
             InitializeComponent();
         }
+
+        private void AddStudentButton_Click(object sender, RoutedEventArgs e)
+        {
+            var window = new Window
+            {
+                Title = "Add Student",
+                Content = new AddStudent(),
+                Width = 800,
+                Height = 450,
+            };
+            window.Show();
+            this.Close();
+        }
     }
 }

@@ -12,7 +12,7 @@
                        HorizontalAlignment="Center" Margin="0,0,0,40"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                 <Button x:Name="AddStudentButton" Content="Add Student"
-                        Width="171" Height="67" Margin="0,0,20,0"/>
+                        Width="171" Height="67" Margin="0,0,20,0" Click="AddStudentButton_Click"/>
                 <Button x:Name="ViewStudentsButton" Content="View Students"
                         Width="171" Height="67"/>
             </StackPanel>
