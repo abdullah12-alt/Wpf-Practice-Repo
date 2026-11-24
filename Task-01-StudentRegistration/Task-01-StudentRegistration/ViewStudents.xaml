@@ -32,7 +32,7 @@
         <StackPanel Grid.Row="2" Orientation="Horizontal"
                  HorizontalAlignment="Center" Margin="0,0,0,15">
             <Button x:Name="RefreshButton" Content="Refresh" Width="140" Height="36"
-                 FontSize="14"/>
+                 FontSize="14" Click="RefreshButton_Click"/>
 
         </StackPanel>
     </Grid>

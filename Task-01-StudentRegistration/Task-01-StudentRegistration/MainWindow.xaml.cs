@@ -30,7 +30,7 @@ namespace Task_01_StudentRegistration
                 Width = 800,
                 Height = 450
             };
-            window.ShowDialog();
+            window.Show();
         }
 
         private void ViewStudentsButton_Click(object sender, RoutedEventArgs e)
@@ -42,7 +42,7 @@ namespace Task_01_StudentRegistration
                 Width = 800,
                 Height = 450
             };
-            window.ShowDialog();
+            window.Show();
         }
     }
 }

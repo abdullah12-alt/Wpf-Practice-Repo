@@ -43,5 +43,10 @@ namespace Task_01_StudentRegistration
         {
             await LoadStudentsAsync();
         }
+
+        private async void RefreshButton_Click(object sender, RoutedEventArgs e)
+        {
+            await LoadStudentsAsync();
+        }
     }
 }
