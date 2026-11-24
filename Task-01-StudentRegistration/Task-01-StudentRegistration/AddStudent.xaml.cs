@@ -18,6 +18,7 @@ namespace Task_01_StudentRegistration
     /// </summary>
     public partial class AddStudent : UserControl
     {
+        private readonly StudentService _service = new();
         public AddStudent()
         {
             InitializeComponent();
@@ -33,7 +34,34 @@ namespace Task_01_StudentRegistration
             CourseBox.Text = string.Empty;
             AddressBox.Text = string.Empty;
         }
-
+        private async void SaveButton_Click(object sender, RoutedEventArgs e)
+        {
+            var student = new Student
+            {
+                FirstName = FirstNameBox.Text,
+                LastName = LastNameBox.Text,
+                Email = EmailBox.Text,
+                PhoneNumber = PhoneBox.Text,
+                DateOfBirth = DobPicker.SelectedDate ?? DateTime.MinValue,
+                Gender = (GenderBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty,
+                Course = CourseBox.Text,
+                Address = AddressBox.Text
+            };
+            try
+            {
+                await _service.AddStudentAsync(student);
+                MessageBox.Show("Student added successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+                ClearForm();
+            }
+            catch (StudentServiceException ex)
+            {
+                MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            catch (Exception)
+            {
+                MessageBox.Show("An unexpected error occurred while adding the student.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
         private void ClearButton_Click(object sender, RoutedEventArgs e)
         {
             ClearForm();

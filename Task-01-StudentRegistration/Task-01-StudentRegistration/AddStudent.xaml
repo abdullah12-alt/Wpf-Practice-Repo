@@ -80,7 +80,7 @@
                 <StackPanel Grid.Row="6" Grid.ColumnSpan="3" Orientation="Horizontal"
                             HorizontalAlignment="Center">
                     <Button x:Name="SaveButton" Content="Save" Width="171" Height="40"
-                            FontSize="16" Margin="0,0,20,0"/>
+                            FontSize="16" Margin="0,0,20,0" Click="SaveButton_Click"/>
                     <Button x:Name="ClearButton" Content="Clear" Width="171" Height="40"
                             FontSize="16" Click="ClearButton_Click"/>
                 </StackPanel>
