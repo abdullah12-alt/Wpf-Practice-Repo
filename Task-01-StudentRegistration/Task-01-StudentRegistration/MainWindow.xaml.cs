@@ -28,10 +28,9 @@ namespace Task_01_StudentRegistration
                 Title = "Add Student",
                 Content = new AddStudent(),
                 Width = 800,
-                Height = 450,
+                Height = 450
             };
-            window.Show();
-            this.Close();
+            window.ShowDialog();
         }
     }
 }
