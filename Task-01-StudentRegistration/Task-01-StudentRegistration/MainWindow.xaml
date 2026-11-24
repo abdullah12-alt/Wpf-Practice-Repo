@@ -6,7 +6,16 @@
         xmlns:local="clr-namespace:Task_01_StudentRegistration"
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
-    <Grid>
-
+    <Grid Background="{DynamicResource {x:Static SystemColors.ControlLightBrushKey}}">
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+            <TextBlock Text="Student Registration" FontSize="48"
+                       HorizontalAlignment="Center" Margin="0,0,0,40"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <Button x:Name="AddStudentButton" Content="Add Student"
+                        Width="171" Height="67" Margin="0,0,20,0"/>
+                <Button x:Name="ViewStudentsButton" Content="View Students"
+                        Width="171" Height="67"/>
+            </StackPanel>
+        </StackPanel>
     </Grid>
 </Window>
