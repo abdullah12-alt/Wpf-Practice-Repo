@@ -22,5 +22,21 @@ namespace Task_01_StudentRegistration
         {
             InitializeComponent();
         }
+        private void ClearForm()
+        {
+            FirstNameBox.Text = string.Empty;
+            LastNameBox.Text = string.Empty;
+            EmailBox.Text = string.Empty;
+            PhoneBox.Text = string.Empty;
+            DobPicker.SelectedDate = null;
+            GenderBox.SelectedIndex = -1;
+            CourseBox.Text = string.Empty;
+            AddressBox.Text = string.Empty;
+        }
+
+        private void ClearButton_Click(object sender, RoutedEventArgs e)
+        {
+            ClearForm();
+        }
     }
 }
