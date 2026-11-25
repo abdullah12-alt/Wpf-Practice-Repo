@@ -92,3 +92,6 @@ All database access goes through `StudentService`, which catches database and co
 - Duplicate email addresses (checked before saving, and again by the unique index in case two saves happen at once)  
 - Invalid or missing input
 
+## Unit Tests
+
+The ability to unit tests was also added, as it was out of scope of the task in hand, there is only a simple unit test to verify if data entry obeys the rules set.
