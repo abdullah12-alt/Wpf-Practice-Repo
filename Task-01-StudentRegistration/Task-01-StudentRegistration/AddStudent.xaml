@@ -6,6 +6,15 @@
              xmlns:local="clr-namespace:Task_01_StudentRegistration"
              mc:Ignorable="d"
              d:DesignHeight="450" d:DesignWidth="800">
+    <UserControl.Resources>
+        <Style x:Key="FieldError" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="Red"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,2,0,0"/>
+            <Setter Property="Visibility" Value="Collapsed"/>
+        </Style>
+    </UserControl.Resources>
     <Grid Background="{DynamicResource {x:Static SystemColors.ControlLightBrushKey}}">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <Grid Width="640" Margin="0,10,0,10" HorizontalAlignment="Center">
@@ -22,6 +31,7 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
                 <TextBlock Grid.Row="0" Grid.ColumnSpan="3" Text="Add Student" FontSize="30"
@@ -31,28 +41,33 @@
                     <TextBlock Text="First Name *"/>
                     <TextBox x:Name="FirstNameBox" Height="26" FontSize="13"
                              VerticalContentAlignment="Center" MaxLength="50"/>
+                    <TextBlock x:Name="FirstNameError" Style="{StaticResource FieldError}"/>
                 </StackPanel>
                 <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,6">
                     <TextBlock Text="Last Name *"/>
                     <TextBox x:Name="LastNameBox" Height="26" FontSize="13"
                              VerticalContentAlignment="Center" MaxLength="50"/>
+                    <TextBlock x:Name="LastNameError" Style="{StaticResource FieldError}"/>
                 </StackPanel>
 
                 <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,0,6">
                     <TextBlock Text="Email *"/>
                     <TextBox x:Name="EmailBox" Height="26" FontSize="13"
                              VerticalContentAlignment="Center" MaxLength="254"/>
+                    <TextBlock x:Name="EmailError" Style="{StaticResource FieldError}"/>
                 </StackPanel>
                 <StackPanel Grid.Row="2" Grid.Column="2" Margin="0,0,0,6">
                     <TextBlock Text="Phone *"/>
                     <TextBox x:Name="PhoneBox" Height="26" FontSize="13"
                              VerticalContentAlignment="Center" MaxLength="20"/>
+                    <TextBlock x:Name="PhoneError" Style="{StaticResource FieldError}"/>
                 </StackPanel>
 
                 <StackPanel Grid.Row="3" Grid.Column="0" Margin="0,0,0,6">
                     <TextBlock Text="Date of Birth *"/>
                     <DatePicker x:Name="DobPicker" Height="26" FontSize="13"
                                 VerticalContentAlignment="Center"/>
+                    <TextBlock x:Name="DobError" Style="{StaticResource FieldError}"/>
                 </StackPanel>
                 <StackPanel Grid.Row="3" Grid.Column="2" Margin="0,0,0,6">
                     <TextBlock Text="Gender *"/>
@@ -62,12 +77,14 @@
                         <ComboBoxItem Content="Female"/>
                         <ComboBoxItem Content="Other"/>
                     </ComboBox>
+                    <TextBlock x:Name="GenderError" Style="{StaticResource FieldError}"/>
                 </StackPanel>
 
                 <StackPanel Grid.Row="4" Grid.ColumnSpan="3" Margin="0,0,0,6">
                     <TextBlock Text="Course *"/>
                     <TextBox x:Name="CourseBox" Height="26" FontSize="13"
                              VerticalContentAlignment="Center" MaxLength="100"/>
+                    <TextBlock x:Name="CourseError" Style="{StaticResource FieldError}"/>
                 </StackPanel>
 
                 <StackPanel Grid.Row="5" Grid.ColumnSpan="3" Margin="0,0,0,12">
@@ -75,6 +92,7 @@
                     <TextBox x:Name="AddressBox" Height="48" FontSize="13"
                              TextWrapping="Wrap" AcceptsReturn="True"
                              VerticalScrollBarVisibility="Auto" MaxLength="250"/>
+                    <TextBlock x:Name="AddressError" Style="{StaticResource FieldError}"/>
                 </StackPanel>
 
                 <StackPanel Grid.Row="6" Grid.ColumnSpan="3" Orientation="Horizontal"
