@@ -19,12 +19,79 @@ namespace Task_01_StudentRegistration
     public partial class AddStudent : UserControl
     {
         private readonly StudentService _service = new();
+        private readonly Dictionary<StudentField, (Control Input, TextBlock Error)> _errorTextBlocks;
         public AddStudent()
         {
             InitializeComponent();
+            _errorTextBlocks = new()
+            {
+                [StudentField.FirstName] = (FirstNameBox, FirstNameError),
+                [StudentField.LastName] = (LastNameBox, LastNameError),
+                [StudentField.Email] = (EmailBox, EmailError),
+                [StudentField.PhoneNumber] = (PhoneBox, PhoneError),
+                [StudentField.DateOfBirth] = (DobPicker, DobError),
+                [StudentField.Gender] = (GenderBox, GenderError),
+                [StudentField.Course] = (CourseBox, CourseError),
+                [StudentField.Address] = (AddressBox, AddressError)
+            };
+
+            foreach (var pair in _errorTextBlocks)
+            {
+                var field = pair.Key;
+                switch (pair.Value.Input) 
+                {
+                    case TextBox textBox:
+                        textBox.TextChanged += (s, e) => ClearFieldError(field);
+                        break;
+                    case DatePicker datePicker:
+                        datePicker.SelectedDateChanged += (s, e) => ClearFieldError(field);
+                        break;
+                    case ComboBox comboBox:
+                        comboBox.SelectionChanged += (s, e) => ClearFieldError(field);
+                        break;
+                }
+            }
+
+        }
+        private void ShowStatusMessage(string message, bool isError)
+        {
+            StatusText.Text = message;
+            StatusText.Foreground = isError ? Brushes.Red : Brushes.Green;
+            StatusText.Visibility = Visibility.Visible;
+            StatusText.BringIntoView();
+        }
+        private void ClearStatusMessage()
+        {
+            StatusText.Text = string.Empty;
+            StatusText.Visibility = Visibility.Collapsed;
+        }
+        private void ShowFieldError(StudentField field, string message)
+        {
+            if (_errorTextBlocks.TryGetValue(field, out var errorTextBlock))
+            {
+                errorTextBlock.Error.Text = message;
+                errorTextBlock.Error.Visibility = Visibility.Visible;
+            }
+        }
+        private void ClearFieldError(StudentField field)
+        {
+            if (_errorTextBlocks.TryGetValue(field, out var errorTextBlock))
+            {
+                errorTextBlock.Error.Text = string.Empty;
+                errorTextBlock.Error.Visibility = Visibility.Collapsed;
+            }
+        }
+        private void ClearAllFieldErrors()
+        {
+            foreach (var errorTextBlock in _errorTextBlocks.Values)
+            {
+                errorTextBlock.Error.Text = string.Empty;
+                errorTextBlock.Error.Visibility = Visibility.Collapsed;
+            }
         }
         private void ClearForm()
         {
+            ClearAllFieldErrors();
             FirstNameBox.Text = string.Empty;
             LastNameBox.Text = string.Empty;
             EmailBox.Text = string.Empty;
@@ -36,6 +103,9 @@ namespace Task_01_StudentRegistration
         }
         private async void SaveButton_Click(object sender, RoutedEventArgs e)
         {
+            ClearAllFieldErrors();
+            ClearStatusMessage();
+
             var student = new Student
             {
                 FirstName = FirstNameBox.Text,
@@ -50,21 +120,29 @@ namespace Task_01_StudentRegistration
             try
             {
                 await _service.AddStudentAsync(student);
-                MessageBox.Show("Student added successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+                ShowStatusMessage("Student added successfully.", false);
                 ClearForm();
+            }
+            catch (StudentValidationException ex)
+            {
+                foreach (var error in ex.ValidationErrors)
+                {
+                    ShowFieldError(error.Field, error.Message);
+                }
             }
             catch (StudentServiceException ex)
             {
-                MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowStatusMessage(ex.Message, true);
             }
             catch (Exception)
             {
-                MessageBox.Show("An unexpected error occurred while adding the student.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowStatusMessage("An unexpected error occurred while adding the student.", true);
             }
         }
         private void ClearButton_Click(object sender, RoutedEventArgs e)
         {
             ClearForm();
+            ClearStatusMessage();
         }
     }
 }

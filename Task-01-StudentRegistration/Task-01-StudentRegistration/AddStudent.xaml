@@ -94,8 +94,9 @@
                              VerticalScrollBarVisibility="Auto" MaxLength="250"/>
                     <TextBlock x:Name="AddressError" Style="{StaticResource FieldError}"/>
                 </StackPanel>
-
-                <StackPanel Grid.Row="6" Grid.ColumnSpan="3" Orientation="Horizontal"
+                <TextBlock x:Name="StatusText" Grid.Row="6" Grid.ColumnSpan="3" FontSize="14"
+                           HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                <StackPanel Grid.Row="7" Grid.ColumnSpan="3" Orientation="Horizontal"
                             HorizontalAlignment="Center">
                     <Button x:Name="SaveButton" Content="Save" Width="171" Height="40"
                             FontSize="16" Margin="0,0,20,0" Click="SaveButton_Click"/>
