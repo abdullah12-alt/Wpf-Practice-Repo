@@ -36,9 +36,10 @@ public class StudentServiceValidationTests
         var student = ValidStudent();
         breakIt(student);
 
-        var ex = await Assert.ThrowsAsync<StudentServiceException>(
+        var ex = await Assert.ThrowsAsync<StudentValidationException>(
             () => new StudentService().AddStudentAsync(student));
 
-        Assert.Equal(expected, ex.Message);
+        var error = Assert.Single(ex.ValidationErrors);
+        Assert.Equal(expected, error.Message);
     }
 }

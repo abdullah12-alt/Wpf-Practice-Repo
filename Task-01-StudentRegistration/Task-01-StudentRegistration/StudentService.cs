@@ -42,7 +42,7 @@ namespace Task_01_StudentRegistration
                 errors.Add(new ValidationError(StudentField.LastName, "Last name is required."));
             if (string.IsNullOrWhiteSpace(s.Email))
                 errors.Add(new ValidationError(StudentField.Email, "Email is required."));
-            if (!new EmailAddressAttribute().IsValid(s.Email))
+            else if (!new EmailAddressAttribute().IsValid(s.Email))
                 errors.Add(new ValidationError(StudentField.Email, "Invalid email format."));
             if (string.IsNullOrWhiteSpace(s.PhoneNumber))
                 errors.Add(new ValidationError(StudentField.PhoneNumber, "Phone number is required."));
