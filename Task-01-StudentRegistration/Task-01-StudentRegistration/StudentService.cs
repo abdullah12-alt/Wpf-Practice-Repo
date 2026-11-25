@@ -4,44 +4,65 @@ using Microsoft.Data.SqlClient;
 
 namespace Task_01_StudentRegistration
 {
+    public enum StudentField
+    {
+        FirstName,
+        LastName,
+        Email,
+        PhoneNumber,
+        DateOfBirth,
+        Gender,
+        Course,
+        Address
+    }
+    public record ValidationError (StudentField Field, string Message);
     public class StudentServiceException : Exception
     {
         public StudentServiceException(string message) : base(message) { }
+    }
+    public class StudentValidationException : StudentServiceException
+    {
+        public List<ValidationError> ValidationErrors { get; }
+        public StudentValidationException(List<ValidationError> validationErrors) : base("Please correct the highlighted fields.")
+        {
+            ValidationErrors = validationErrors;
+        }
     }
     public class StudentService
     {
         private const string DbDownErrorMessage = "Cannot connect to the database. Please try again later.";
         private const string GenericErrorMessage = "An error occurred while processing your request. Please try again later.";
         private const string UniqueEmailErrorMessage = "A student with the same email already exists. Please use a different email.";
-        private static string? Validate(Student s)
+        private static List<ValidationError> Validate(Student s)
         {
+            var errors = new List<ValidationError>();
             if (string.IsNullOrWhiteSpace(s.FirstName))
-                return "First name is required.";
+                errors.Add(new ValidationError(StudentField.FirstName, "First name is required."));
             if (string.IsNullOrWhiteSpace(s.LastName))
-                return "Last name is required.";
+                errors.Add(new ValidationError(StudentField.LastName, "Last name is required."));
             if (string.IsNullOrWhiteSpace(s.Email))
-                return "Email is required.";
+                errors.Add(new ValidationError(StudentField.Email, "Email is required."));
             if (!new EmailAddressAttribute().IsValid(s.Email))
-                return "Invalid email format.";
+                errors.Add(new ValidationError(StudentField.Email, "Invalid email format."));
             if (string.IsNullOrWhiteSpace(s.PhoneNumber))
-                return "Phone number is required.";
+                errors.Add(new ValidationError(StudentField.PhoneNumber, "Phone number is required."));
             if (s.DateOfBirth == default)
-                return "Date of birth is required.";
-            if (s.DateOfBirth > DateTime.Today)
-                return "Date of birth cannot be in the future.";
+                errors.Add(new ValidationError(StudentField.DateOfBirth, "Date of birth is required."));
+            else if (s.DateOfBirth > DateTime.Today)
+                errors.Add(new ValidationError(StudentField.DateOfBirth, "Date of birth cannot be in the future."));
             if (string.IsNullOrWhiteSpace(s.Gender))
-                return "Gender is required.";
+                errors.Add(new ValidationError(StudentField.Gender, "Gender is required."));
             if (string.IsNullOrWhiteSpace(s.Course))
-                return "Course is required.";
+                errors.Add(new ValidationError(StudentField.Course, "Course is required."));
             if (string.IsNullOrWhiteSpace(s.Address))
-                return "Address is required.";
-            return null;
+                errors.Add(new ValidationError(StudentField.Address, "Address is required."));
+            return errors;
         }
         public async Task<Student> AddStudentAsync(Student student)
         {
-            var error = Validate(student);
-            if (error != null)
-                throw new StudentServiceException(error);
+            var errors = Validate(student);
+            if (errors != null)
+                throw new StudentValidationException(errors);
             student.FirstName = student.FirstName.Trim();
             student.LastName = student.LastName.Trim();
             student.Email = student.Email.Trim().ToLowerInvariant();
