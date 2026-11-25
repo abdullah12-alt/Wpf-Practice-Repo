@@ -61,7 +61,7 @@ namespace Task_01_StudentRegistration
         public async Task<Student> AddStudentAsync(Student student)
         {
             var errors = Validate(student);
-            if (errors != null)
+            if (errors.Count > 0)
                 throw new StudentValidationException(errors);
             student.FirstName = student.FirstName.Trim();
             student.LastName = student.LastName.Trim();
@@ -88,18 +88,22 @@ namespace Task_01_StudentRegistration
             }
             catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627})
             {
+                System.Diagnostics.Debug.WriteLine(ex);
                 throw new StudentServiceException(UniqueEmailErrorMessage);
             }
-            catch (SqlException)
+            catch (SqlException ex)
             {
+                System.Diagnostics.Debug.WriteLine(ex);
                 throw new StudentServiceException(DbDownErrorMessage);
             }
-            catch (DbUpdateException)
+            catch (DbUpdateException ex)
             {
+                System.Diagnostics.Debug.WriteLine(ex);
                 throw new StudentServiceException(DbDownErrorMessage);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                System.Diagnostics.Debug.WriteLine(ex);
                 throw new StudentServiceException(GenericErrorMessage);
             }
         }
