@@ -253,11 +253,6 @@ All query parameters are optional.
 - [ ] Search, filter by course and sorting work.
 - [ ] Soft delete works, and inactive students are hidden from lists.
 
-## Bonus
-- AutoMapper
-- FluentValidation
-- Unit tests for the services
-- Logging (Serilog)
 
 ## Git
 Work on branch `task-02/student-api`, make small commits, and open a PR to `main`.
