@@ -5,7 +5,7 @@ Rebuild the Student Registration backend as an **ASP.NET Core Web API** using **
 
 ## Requirements
 - .NET 8 Web API project that uses controllers
-- Entity Framework Core with SQL Server (LocalDB is fine)
+- Entity Framework Core with SQL Server
 - Swagger UI enabled
 - Layered structure: **Controllers**, **Services** (each with an interface), **Data** (DbContext), **Models** (entities) and **DTOs**
 
