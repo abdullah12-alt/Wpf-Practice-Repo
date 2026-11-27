@@ -24,9 +24,11 @@ namespace StudentRegistration.Api.Data
                 e.Property(s => s.FirstName).IsRequired().HasMaxLength(50);
                 e.Property(s => s.LastName).IsRequired().HasMaxLength(50);
                 e.Property(s => s.Email).IsRequired().HasMaxLength(100);
-                e.Property(s => s.PhoneNumber).IsRequired().HasMaxLength(15);
+                e.Property(s => s.Phone).IsRequired().HasMaxLength(15);
                 e.Property(s => s.Gender).IsRequired().HasMaxLength(10);
                 e.Property(s => s.Address).IsRequired().HasMaxLength(200);
+                e.Property(s => s.EnrollmentDate).IsRequired();
+                e.Property(s => s.IsActive).IsRequired();
                 e.HasIndex(s => s.Email).IsUnique();
                 e.HasOne(s => s.Course)
                     .WithMany(c => c.Students)
