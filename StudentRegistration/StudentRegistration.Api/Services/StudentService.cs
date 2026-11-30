@@ -31,7 +31,7 @@ namespace StudentRegistration.Api.Services
         public async Task<StudentResponseDto> CreateStudentAsync(StudentCreateDto studentDto)
         {
             var email = studentDto.Email.Trim().ToLowerInvariant();
-            if (!await _context.Courses.AnyAsync(c => c.Id == studentDto.CourseId)) throw new Exception($"Course with id {studentDto.CourseId} not found."); // Generic exceptions for now, will be changed later.
+            if (!await _context.Courses.AnyAsync(c => c.Id == studentDto.CourseId)) throw new Exception($"Course with id {studentDto.CourseId} was not found."); // Generic exceptions for now, will be changed later.
             if (await _context.Students.AnyAsync(s => s.Email == email)) throw new Exception("A student with this email already exists.");
             var student = new Student
             {
@@ -58,7 +58,7 @@ namespace StudentRegistration.Api.Services
 
         public async Task DeleteStudentAsync(int id)
         {
-            var student = await _context.Students.FirstOrDefaultAsync(s => s.Id == id && s.IsActive == true) ?? throw new Exception($"Student with id {id} not found.");
+            var student = await _context.Students.FirstOrDefaultAsync(s => s.Id == id && s.IsActive) ?? throw new Exception($"Student with id {id} was not found.");
             student.IsActive = false;
             await _context.SaveChangesAsync();
         }
@@ -93,28 +93,49 @@ namespace StudentRegistration.Api.Services
         public async Task<StudentResponseDto> GetStudentByIdAsync(int id)
         {
             var query = _context.Students.AsNoTracking().Where(s => s.Id == id && s.IsActive);
-            var student = await query.Select(StudentToDto).FirstOrDefaultAsync();
-            if (student == null)
-            {
-                throw new Exception($"Student with id {id} was not found.");
-            }
+            var student = await query.Select(StudentToDto).FirstOrDefaultAsync() ?? throw new Exception($"Student with id {id} was not found.");
             return student;
         }
 
         public async Task<List<StudentResponseDto>> GetStudentsByCourseIdAsync(int courseId)
         {
-            var query = _context.Students.AsNoTracking().Where(s => s.CourseId == courseId && s.IsActive);
-            var students = await query.Select(StudentToDto).ToListAsync();
             if (!await _context.Courses.AnyAsync(c => c.Id == courseId))
-            { 
+            {
                 throw new Exception($"Course with id {courseId} was not found.");
             }
+            var query = _context.Students.AsNoTracking().Where(s => s.CourseId == courseId && s.IsActive);
+            var students = await query.OrderBy(s => s.Id).Select(StudentToDto).ToListAsync();
             return students;
         }
 
         public async Task UpdateStudentAsync(int id, StudentUpdateDto studentDto)
         {
-            throw new NotImplementedException();
+            var student = await _context.Students.FirstOrDefaultAsync(s => s.Id == id && s.IsActive) ?? throw new Exception($"Student with id {id} was not found.");
+            if (!await _context.Courses.AnyAsync(c => c.Id == studentDto.CourseId)) 
+            {
+                throw new Exception($"Course with id {studentDto.CourseId} was not found.");
+            }
+            var email = studentDto.Email.Trim().ToLowerInvariant();
+            if (await _context.Students.AnyAsync(s => s.Email == email && s.Id != id))
+            {
+                throw new Exception("A student with this email already exists.");
+            }
+            student.FirstName = studentDto.FirstName.Trim();
+            student.LastName = studentDto.LastName.Trim();
+            student.Email = email;
+            student.Phone = studentDto.Phone.Trim();
+            student.DateOfBirth = studentDto.DateOfBirth;
+            student.Gender = studentDto.Gender.Trim();
+            student.Address = studentDto.Address.Trim();
+            student.CourseId = studentDto.CourseId;
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error occurred while updating student.", ex);
+            }
         }
     }
 }
