@@ -12,7 +12,7 @@
         public string Address { get; set; } = string.Empty;
         public Course Course { get; set; } = null!;
         public int CourseId { get; set; }
-        public DateOnly EnrollmentDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
+        public DateTime EnrollmentDate { get; set; } = DateTime.UtcNow;
         public bool IsActive { get; set; } = true;
     }
 }
