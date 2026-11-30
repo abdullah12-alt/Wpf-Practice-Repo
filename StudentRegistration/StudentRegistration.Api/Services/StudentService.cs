@@ -92,12 +92,24 @@ namespace StudentRegistration.Api.Services
 
         public async Task<StudentResponseDto> GetStudentByIdAsync(int id)
         {
-            throw new NotImplementedException();
+            var query = _context.Students.AsNoTracking().Where(s => s.Id == id && s.IsActive);
+            var student = await query.Select(StudentToDto).FirstOrDefaultAsync();
+            if (student == null)
+            {
+                throw new Exception($"Student with id {id} was not found.");
+            }
+            return student;
         }
 
         public async Task<List<StudentResponseDto>> GetStudentsByCourseIdAsync(int courseId)
         {
-            throw new NotImplementedException();
+            var query = _context.Students.AsNoTracking().Where(s => s.CourseId == courseId && s.IsActive);
+            var students = await query.Select(StudentToDto).ToListAsync();
+            if (!await _context.Courses.AnyAsync(c => c.Id == courseId))
+            { 
+                throw new Exception($"Course with id {courseId} was not found.");
+            }
+            return students;
         }
 
         public async Task UpdateStudentAsync(int id, StudentUpdateDto studentDto)
