@@ -22,14 +22,41 @@ namespace StudentRegistration.Api.Services
         {
             _context = context;
         }
-        public Task<CourseResponseDto> CreateCourseAsync(CourseCreateDto courseDto)
+        public async Task<CourseResponseDto> CreateCourseAsync(CourseCreateDto courseDto)
         {
-            throw new NotImplementedException();
+            var name = courseDto.Name.Trim();
+            var code = courseDto.Code.Trim();
+            if (await _context.Courses.AnyAsync(c => c.Name == name))
+            {
+                throw new Exception($"Course with {name} already exists.");
+            }
+            if (await _context.Courses.AnyAsync(c => c.Code == code))
+            {
+                throw new Exception($"Course with {code} already exists.");
+            }
+            var course = new Course
+            {
+                Name = name,
+                Code = code,
+                DurationMonths = courseDto.DurationMonths
+            };
+            try
+            {
+                _context.Courses.Add(course);
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error occured when creating course.", ex);
+            }
+            return await _context.Courses.AsNoTracking().Where(c => c.Id == course.Id).Select(CourseToDto).FirstAsync();
         }
 
         public async Task DeleteCourseAsync(int id)
         {
-            throw new NotImplementedException();
+            var course = await _context.Courses.FirstOrDefaultAsync(c => c.Id == id) ?? throw new Exception($"Course with id {id} was not found.");
+            _context.Courses.Remove(course);
+            await _context.SaveChangesAsync();
         }
 
         public async Task<List<CourseResponseDto>> GetAllAsync()
