@@ -65,7 +65,17 @@ namespace StudentRegistration.Api.Services
 
         public async Task<List<StudentResponseDto>> GetAllAsync(string? search, int? courseId, string? sortBy, string? sortOrder)
         {
-            throw new NotImplementedException();
+            var query = _context.Students.AsNoTracking().Where(s => s.IsActive);
+            if (courseId.HasValue)
+            {
+                query = query.Where(s => s.CourseId == courseId.Value);
+            }
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                search = search.Trim().ToLowerInvariant();
+                query = query.Where(s => s.FirstName.ToLower().Contains(search) || s.LastName.ToLower().Contains(search) || s.Email.ToLower().Contains(search));
+            }
+            return await query.OrderBy(s => s.Id).Select(StudentToDto).ToListAsync();
         }
 
         public async Task<StudentResponseDto> GetStudentByIdAsync(int id)
