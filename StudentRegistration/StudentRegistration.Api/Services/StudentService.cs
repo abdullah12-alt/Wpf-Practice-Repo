@@ -72,10 +72,22 @@ namespace StudentRegistration.Api.Services
             }
             if (!string.IsNullOrWhiteSpace(search))
             {
-                search = search.Trim().ToLowerInvariant();
-                query = query.Where(s => s.FirstName.ToLower().Contains(search) || s.LastName.ToLower().Contains(search) || s.Email.ToLower().Contains(search));
+                search = search.Trim();
+                query = query.Where(s => (s.FirstName + " " + s.LastName).Contains(search) || s.Email.Contains(search));
             }
-            return await query.OrderBy(s => s.Id).Select(StudentToDto).ToListAsync();
+            var descending = string.Equals(sortOrder, "desc", StringComparison.OrdinalIgnoreCase);
+            IOrderedQueryable<Student> orderedQuery = sortBy?.ToLowerInvariant() switch
+            {
+                "firstname" => descending ? query.OrderByDescending(s => s.FirstName) : query.OrderBy(s => s.FirstName),
+                "lastname" => descending ? query.OrderByDescending(s => s.LastName) : query.OrderBy(s => s.LastName),
+                "email" => descending ? query.OrderByDescending(s => s.Email) : query.OrderBy(s => s.Email),
+                "dateofbirth" => descending ? query.OrderByDescending(s => s.DateOfBirth) : query.OrderBy(s => s.DateOfBirth),
+                "gender" => descending ? query.OrderByDescending(s => s.Gender) : query.OrderBy(s => s.Gender),
+                "address" => descending ? query.OrderByDescending(s => s.Address) : query.OrderBy(s => s.Address),
+                "enrollmentdate" => descending ? query.OrderByDescending(s => s.EnrollmentDate) : query.OrderBy(s => s.EnrollmentDate),
+                _ => descending ? query.OrderByDescending(s => s.Id) : query.OrderBy(s => s.Id)
+            };
+            return await orderedQuery.ThenBy(s => s.Id).Select(StudentToDto).ToListAsync();
         }
 
         public async Task<StudentResponseDto> GetStudentByIdAsync(int id)
