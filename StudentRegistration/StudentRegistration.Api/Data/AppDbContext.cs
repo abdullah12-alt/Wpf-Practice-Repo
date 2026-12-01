@@ -27,7 +27,7 @@ namespace StudentRegistration.Api.Data
                 e.Property(s => s.Phone).IsRequired().HasMaxLength(15);
                 e.Property(s => s.Gender).IsRequired().HasMaxLength(10);
                 e.Property(s => s.Address).IsRequired().HasMaxLength(200);
-                e.Property(s => s.EnrollmentDate).IsRequired();
+                e.Property(s => s.EnrollmentDate).IsRequired().HasColumnType("datetime2");
                 e.Property(s => s.IsActive).IsRequired();
                 e.HasIndex(s => s.Email).IsUnique();
                 e.HasOne(s => s.Course)

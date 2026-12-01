@@ -2,6 +2,7 @@
 {
     public class StudentResponseDto
     {
+        private DateTime _enrollmentDate;
         public int Id { get; set; }
         public string FirstName { get; set; } = string.Empty;
         public string LastName { get; set; } = string.Empty;
@@ -13,6 +14,6 @@
         public string Address { get; set; } = string.Empty;
         public int CourseId { get; set; }
         public string CourseName { get; set; } = string.Empty;
-        public DateTime EnrollmentDate { get; set; }
+        public DateTime EnrollmentDate { get => _enrollmentDate; set => _enrollmentDate = DateTime.SpecifyKind(value, DateTimeKind.Utc); }
     }
 }
