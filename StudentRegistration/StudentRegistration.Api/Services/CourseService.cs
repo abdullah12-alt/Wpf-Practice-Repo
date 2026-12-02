@@ -3,6 +3,7 @@ using StudentRegistration.Api.Data;
 using StudentRegistration.Api.DTOs.Course;
 using StudentRegistration.Api.Models;
 using StudentRegistration.Api.Services.Interfaces;
+using StudentRegistration.Api.Middleware;
 using System.Linq.Expressions;
 
 namespace StudentRegistration.Api.Services
@@ -28,11 +29,11 @@ namespace StudentRegistration.Api.Services
             var code = courseDto.Code.Trim();
             if (await _context.Courses.AnyAsync(c => c.Name == name))
             {
-                throw new Exception("A course with this name already exists.");
+                throw new ExceptionMiddleware.ConflictException("A course with this name already exists.");
             }
             if (await _context.Courses.AnyAsync(c => c.Code == code))
             {
-                throw new Exception("A course with this code already exists.");
+                throw new ExceptionMiddleware.ConflictException("A course with this code already exists.");
             }
             var course = new Course
             {
@@ -54,10 +55,10 @@ namespace StudentRegistration.Api.Services
 
         public async Task DeleteCourseAsync(int id)
         {
-            var course = await _context.Courses.FirstOrDefaultAsync(c => c.Id == id) ?? throw new Exception($"Course with id {id} was not found.");
+            var course = await _context.Courses.FirstOrDefaultAsync(c => c.Id == id) ?? throw new ExceptionMiddleware.NotFoundException($"Course with id {id} was not found.");
             if (await _context.Students.AnyAsync(s => s.CourseId == id))
             {
-                throw new Exception("Cannot delete a course that has students enrolled.");
+                throw new ExceptionMiddleware.ConflictException("Cannot delete a course that has students enrolled.");
             }
             _context.Courses.Remove(course);
             await _context.SaveChangesAsync();
@@ -70,7 +71,7 @@ namespace StudentRegistration.Api.Services
 
         public async Task<CourseResponseDto> GetCourseByIdAsync(int id)
         {
-            return await _context.Courses.AsNoTracking().Where(c => c.Id == id).Select(CourseToDto).FirstOrDefaultAsync() ?? throw new Exception($"Course with id {id} was not found.");
+            return await _context.Courses.AsNoTracking().Where(c => c.Id == id).Select(CourseToDto).FirstOrDefaultAsync() ?? throw new ExceptionMiddleware.NotFoundException($"Course with id {id} was not found.");
         }
     }
 }
