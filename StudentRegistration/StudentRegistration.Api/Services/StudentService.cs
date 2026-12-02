@@ -40,7 +40,7 @@ namespace StudentRegistration.Api.Services
                 LastName = studentDto.LastName.Trim(),
                 Email = email,
                 Phone = studentDto.Phone.Trim(),
-                DateOfBirth = studentDto.DateOfBirth,
+                DateOfBirth = studentDto.DateOfBirth!.Value,
                 Gender = studentDto.Gender.Trim(),
                 Address = studentDto.Address.Trim(),
                 CourseId = studentDto.CourseId,
@@ -125,7 +125,7 @@ namespace StudentRegistration.Api.Services
             student.LastName = studentDto.LastName.Trim();
             student.Email = email;
             student.Phone = studentDto.Phone.Trim();
-            student.DateOfBirth = studentDto.DateOfBirth;
+            student.DateOfBirth = studentDto.DateOfBirth!.Value;
             student.Gender = studentDto.Gender.Trim();
             student.Address = studentDto.Address.Trim();
             student.CourseId = studentDto.CourseId;

@@ -15,8 +15,8 @@ namespace StudentRegistration.Api.DTOs.Student
         [Required, MaxLength(15)]
         public string Phone { get; set; } = string.Empty;
 
-        [Required]
-        public DateOnly DateOfBirth { get; set; }
+        [Required, MinimumAge(16)]
+        public DateOnly? DateOfBirth { get; set; }
 
         [Required, MaxLength(10)]
         public string Gender { get; set; } = string.Empty;
