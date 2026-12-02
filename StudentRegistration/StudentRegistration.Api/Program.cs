@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using StudentRegistration.Api.Services;
 using StudentRegistration.Api.Services.Interfaces;
 using StudentRegistration.Api.Data;
+using StudentRegistration.Api.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -13,6 +14,8 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
+
+app.UseMiddleware<ExceptionMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {
