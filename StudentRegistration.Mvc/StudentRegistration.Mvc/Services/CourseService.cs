@@ -1,32 +1,52 @@
-﻿using StudentRegistration.Mvc.Models;
+﻿using Microsoft.Data.SqlClient;
+using StudentRegistration.Mvc.Models;
 using StudentRegistration.Mvc.Services.Interfaces;
 namespace StudentRegistration.Mvc.Services
 {
     public class CourseService : ICourseService
     {
-        public Task<Course> CreateCourseAsync(Course course)
+        private readonly string _connectionString;
+        public CourseService(IConfiguration configuration)
+        {
+            _connectionString = configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not found.");
+        }
+        private static Course MapCourse(SqlDataReader reader) => new Course
+        {
+            Id = reader.GetInt32(reader.GetOrdinal("Id")),
+            Name = reader.GetString(reader.GetOrdinal("Name")),
+            Code = reader.GetString(reader.GetOrdinal("Code")),
+            DurationMonths = reader.GetInt32(reader.GetOrdinal("DurationMonths"))
+        };  
+        public async Task<Course> CreateCourseAsync(Course course)
+        {
+            return course;
+        }
+
+        public async Task DeleteCourseAsync(int id)
+        {
+            throw new NotImplementedException(); ;
+        }
+
+        public async Task EditCourseAsync(int id, Course course)
         {
             throw new NotImplementedException();
         }
 
-        public Task DeleteCourseAsync(int id)
+        public async Task<List<Course>> GetAllAsync()
         {
             throw new NotImplementedException();
         }
 
-        public Task EditCourseAsync(int id, Course course)
+        public async Task<Course?> GetByIdAsync(int id)
         {
-            throw new NotImplementedException();
-        }
+            const string sql = "SELECT Id, Name, Code, DurationMonths FROM Courses WHERE Id = @Id";
+            using var connection = new SqlConnection(_connectionString);
+            using var command = new SqlCommand(sql, connection);
+            command.Parameters.AddWithValue("@Id", id);
 
-        public Task<List<Course>> GetAllAsync()
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<Course> GetByIdAsync(int id)
-        {
-            throw new NotImplementedException();
+            await connection.OpenAsync();
+            using var reader = await command.ExecuteReaderAsync();
+            return await reader.ReadAsync() ? MapCourse(reader) : null;
         }
     }
 }
