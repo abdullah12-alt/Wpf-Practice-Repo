@@ -34,7 +34,17 @@ namespace StudentRegistration.Mvc.Services
 
         public async Task<List<Course>> GetAllAsync()
         {
-            throw new NotImplementedException();
+            const string sql = "SELECT Id, Name, Code, DurationMonths FROM Courses";
+            using var connection = new SqlConnection(_connectionString);
+            using var command = new SqlCommand(sql, connection);
+            await connection.OpenAsync();
+            using var reader = await command.ExecuteReaderAsync();
+            var courses = new List<Course>();
+            while (await reader.ReadAsync())
+            {
+                courses.Add(MapCourse(reader));
+            }
+            return courses;
         }
 
         public async Task<Course?> GetByIdAsync(int id)
