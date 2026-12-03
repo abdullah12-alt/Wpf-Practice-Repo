@@ -24,7 +24,12 @@ namespace StudentRegistration.Mvc.Services
 
         public async Task DeleteCourseAsync(int id)
         {
-            throw new NotImplementedException(); ;
+            const string sql = "DELETE FROM Courses WHERE Id = @Id";
+            using var connection = new SqlConnection(_connectionString);
+            using var command = new SqlCommand(sql, connection);
+            command.Parameters.AddWithValue("@Id", id);
+            await connection.OpenAsync();
+            await command.ExecuteNonQueryAsync();
         }
 
         public async Task EditCourseAsync(int id, Course course)
