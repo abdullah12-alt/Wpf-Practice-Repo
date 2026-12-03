@@ -1,6 +1,9 @@
 CREATE DATABASE StudentRegistrationMvcDb
 GO
 
+USE StudentRegistrationMvcDb
+GO
+
 CREATE Table Courses
 (
 	Id INT IDENTITY(1,1) PRIMARY KEY,
@@ -22,7 +25,7 @@ CREATE Table Students (
 	CourseId INT NOT NULL
 		CONSTRAINT FK_Student_Courses FOREIGN KEY REFERENCES Courses(Id), 
 	EnrollmentDate DATETIME NOT NULL DEFAULT GETDATE(),
-	IsActive BIT NOT NULL DEFAULT 1,
+	IsActive BIT NOT NULL DEFAULT 1
 );
 
 GO
