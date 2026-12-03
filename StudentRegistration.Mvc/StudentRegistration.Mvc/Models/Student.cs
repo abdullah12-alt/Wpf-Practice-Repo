@@ -12,7 +12,6 @@ namespace StudentRegistration.Mvc.Models
         [Required, StringLength(50)]
         [DisplayName("Last Name")]
         public string LastName { get; set; } = string.Empty;
-        public string FullName => $"{FirstName} {LastName}";
         [Required, EmailAddress, StringLength(100)]
         [DisplayName("Email Address")]
         public string Email { get; set; } = string.Empty;
