@@ -19,6 +19,7 @@ namespace StudentRegistration.Mvc.Models
         [DisplayName("Phone Number")]
         public string Phone { get; set; } = string.Empty;
         [DisplayName("Date of Birth")]
+        [MinimumAge(16)]
         public DateOnly DateOfBirth { get; set; }
         [Required, StringLength(10)]
         [DisplayName("Gender")]
