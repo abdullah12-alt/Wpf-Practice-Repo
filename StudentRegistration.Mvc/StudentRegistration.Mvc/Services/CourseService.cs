@@ -41,7 +41,15 @@ namespace StudentRegistration.Mvc.Services
 
         public async Task EditCourseAsync(int id, Course course)
         {
-            throw new NotImplementedException();
+            const string sql = "UPDATE Courses SET Name = @Name, Code = @Code, DurationMonths = @DurationMonths WHERE Id = @Id";
+            using var connection = new SqlConnection(_connectionString);
+            using var command = new SqlCommand(sql, connection);
+            command.Parameters.AddWithValue("@Id", id);
+            command.Parameters.AddWithValue("@Name", course.Name);
+            command.Parameters.AddWithValue("@Code", course.Code);
+            command.Parameters.AddWithValue("@DurationMonths", course.DurationMonths);
+            await connection.OpenAsync();
+            await command.ExecuteNonQueryAsync();
         }
 
         public async Task<List<Course>> GetAllAsync()
