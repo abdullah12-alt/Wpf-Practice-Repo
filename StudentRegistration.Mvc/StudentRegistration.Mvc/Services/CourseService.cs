@@ -19,6 +19,13 @@ namespace StudentRegistration.Mvc.Services
         };  
         public async Task<Course> CreateCourseAsync(Course course)
         {
+            const string sql = "INSERT INTO Courses (Name, Code, DurationMonths) OUTPUT INSERTED.Id VALUES (@Name, @Code, @DurationMonths)";
+            using var connection = new SqlConnection(_connectionString);
+            using var command = new SqlCommand(sql, connection);
+            command.Parameters.AddWithValue("@Name", course.Name);
+            command.Parameters.AddWithValue("@Code", course.Code);
+            command.Parameters.AddWithValue("@DurationMonths", course.DurationMonths);
+            await connection.OpenAsync();
             return course;
         }
 
