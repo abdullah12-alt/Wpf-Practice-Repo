@@ -27,6 +27,8 @@ namespace StudentRegistration.Mvc.Services
             command.Parameters.AddWithValue("@Code", course.Code);
             command.Parameters.AddWithValue("@DurationMonths", course.DurationMonths);
             await connection.OpenAsync();
+            course.Id = (int)(await command.ExecuteScalarAsync())!;
+            course.StudentCount = 0; // New course will have no students enrolled initially
             return course;
         }
 
@@ -42,6 +44,8 @@ namespace StudentRegistration.Mvc.Services
 
         public async Task EditCourseAsync(int id, Course course)
         {
+            course.Name = course.Name.Trim();
+            course.Code = course.Code.Trim();
             const string sql = "UPDATE Courses SET Name = @Name, Code = @Code, DurationMonths = @DurationMonths WHERE Id = @Id";
             using var connection = new SqlConnection(_connectionString);
             using var command = new SqlCommand(sql, connection);
@@ -55,7 +59,14 @@ namespace StudentRegistration.Mvc.Services
 
         public async Task<List<Course>> GetAllAsync()
         {
-            const string sql = "SELECT Id, Name, Code, DurationMonths FROM Courses";
+            const string sql = """
+                SELECT c.Id, c.Name, c.Code, c.DurationMonths 
+                COUNT(s.Id) AS StudentCount
+                FROM Courses c
+                LEFT JOIN Students s ON c.Id = s.CourseId AND s.isActive = 1
+                GROUP BY c.Id, c.Name, c.Code, c.DurationMonths
+                ORDER BY c.Name
+                """;
             using var connection = new SqlConnection(_connectionString);
             using var command = new SqlCommand(sql, connection);
             await connection.OpenAsync();
@@ -71,10 +82,10 @@ namespace StudentRegistration.Mvc.Services
         public async Task<Course?> GetByIdAsync(int id)
         {
             const string sql = """
-                SELECT c.Id, c.Name, c.Code, c.DurationMonths, 
+                SELECT c.Id, c.Name, c.Code, c.DurationMonths 
                 COUNT(s.Id) AS StudentCount 
                 FROM Courses c 
-                LEFT JOIN Students s ON c.Id = s.CourseId 
+                LEFT JOIN Students s ON c.Id = s.CourseId AND s.isActive = 1
                 WHERE c.Id = @Id 
                 GROUP BY c.Id, c.Name, c.Code, c.DurationMonths
                 """;
