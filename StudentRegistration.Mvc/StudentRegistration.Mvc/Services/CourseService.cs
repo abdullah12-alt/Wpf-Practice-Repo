@@ -20,6 +20,8 @@ namespace StudentRegistration.Mvc.Services
         };  
         public async Task<Course> CreateCourseAsync(Course course)
         {
+            course.Name = course.Name.Trim();
+            course.Code = course.Code.Trim();
             const string sql = "INSERT INTO Courses (Name, Code, DurationMonths) OUTPUT INSERTED.Id VALUES (@Name, @Code, @DurationMonths)";
             using var connection = new SqlConnection(_connectionString);
             using var command = new SqlCommand(sql, connection);
