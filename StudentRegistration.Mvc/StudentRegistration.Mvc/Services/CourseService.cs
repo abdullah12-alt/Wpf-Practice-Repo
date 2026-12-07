@@ -15,7 +15,8 @@ namespace StudentRegistration.Mvc.Services
             Id = reader.GetInt32(reader.GetOrdinal("Id")),
             Name = reader.GetString(reader.GetOrdinal("Name")),
             Code = reader.GetString(reader.GetOrdinal("Code")),
-            DurationMonths = reader.GetInt32(reader.GetOrdinal("DurationMonths"))
+            DurationMonths = reader.GetInt32(reader.GetOrdinal("DurationMonths")),
+            StudentCount = reader.GetInt32(reader.GetOrdinal("StudentCount"))
         };  
         public async Task<Course> CreateCourseAsync(Course course)
         {
@@ -69,7 +70,14 @@ namespace StudentRegistration.Mvc.Services
 
         public async Task<Course?> GetByIdAsync(int id)
         {
-            const string sql = "SELECT Id, Name, Code, DurationMonths FROM Courses WHERE Id = @Id";
+            const string sql = """
+                SELECT c.Id, c.Name, c.Code, c.DurationMonths, 
+                COUNT(s.Id) AS StudentCount 
+                FROM Courses c 
+                LEFT JOIN Students s ON c.Id = s.CourseId 
+                WHERE c.Id = @Id 
+                GROUP BY c.Id, c.Name, c.Code, c.DurationMonths
+                """;
             using var connection = new SqlConnection(_connectionString);
             using var command = new SqlCommand(sql, connection);
             command.Parameters.AddWithValue("@Id", id);

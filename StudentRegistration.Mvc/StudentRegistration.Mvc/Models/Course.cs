@@ -1,3 +1,4 @@
+using StudentRegistration.Mvc.Services;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 
@@ -15,5 +16,7 @@ namespace StudentRegistration.Mvc.Models
         [Required]
         [DisplayName("Duration (Months)")]
         public int DurationMonths { get; set; }
+        [DisplayName("Students Enrolled")]
+        public int StudentCount { get; set; }
     }
 }
