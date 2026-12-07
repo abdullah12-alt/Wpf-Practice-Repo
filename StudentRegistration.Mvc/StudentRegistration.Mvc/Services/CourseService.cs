@@ -54,7 +54,14 @@ namespace StudentRegistration.Mvc.Services
             command.Parameters.AddWithValue("@Code", course.Code);
             command.Parameters.AddWithValue("@DurationMonths", course.DurationMonths);
             await connection.OpenAsync();
-            await command.ExecuteNonQueryAsync();
+            try
+            {
+                await command.ExecuteNonQueryAsync();
+            }
+            catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601)
+            {
+                throw new InvalidOperationException("A course with the same name or code already exists.", ex);
+            }
         }
 
         public async Task<List<Course>> GetAllAsync()
