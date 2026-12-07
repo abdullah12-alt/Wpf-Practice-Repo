@@ -19,27 +19,43 @@ namespace StudentRegistration.Mvc.Services
             CourseId = reader.GetInt32(reader.GetOrdinal("CourseId")),
             IsActive = reader.GetBoolean(reader.GetOrdinal("IsActive"))
         };
-        public Task<Student> CreateStudentAsync(Student student)
+        public async Task<Student> CreateStudentAsync(Student student)
+        {
+            student.FirstName = student.FirstName.Trim();
+            student.LastName = student.LastName.Trim();
+            const string sql = """
+                INSERT INTO Students (FirstName, LastName, Gender, CourseId, IsActive)
+                OUTPUT INSERTED.Id 
+                VALUES (@FirstName, @LastName, @Gender, @CourseId, @IsActive)
+                """;
+            using var connection = new SqlConnection(_connectionString);
+            using var command = new SqlCommand(sql, connection);
+            command.Parameters.AddWithValue("@FirstName", student.FirstName);
+            command.Parameters.AddWithValue("@LastName", student.LastName);
+            command.Parameters.AddWithValue("@Gender", student.Gender);
+            command.Parameters.AddWithValue("@CourseId", student.CourseId);
+            await connection.OpenAsync();
+            student.Id = (int)(await command.ExecuteScalarAsync())!;
+            student.IsActive = true; // New student will be active by default
+            return student;
+        }
+
+        public async Task DeleteStudentAsync(int id)
         {
             throw new NotImplementedException();
         }
 
-        public Task DeleteStudentAsync(int id)
+        public async Task EditStudentAsync(int id, Student student)
         {
             throw new NotImplementedException();
         }
 
-        public Task EditStudentAsync(int id, Student student)
+        public async Task<List<Student>> GetAllAsync()
         {
             throw new NotImplementedException();
         }
 
-        public Task<List<Student>> GetAllAsync()
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<Student> GetByIdAsync(int id)
+        public async Task<Student> GetByIdAsync(int id)
         {
             throw new NotImplementedException();
         }
