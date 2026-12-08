@@ -55,7 +55,21 @@ namespace StudentRegistration.Mvc.Services
 
         public async Task EditStudentAsync(int id, Student student)
         {
-            throw new NotImplementedException();
+            const string sql = """
+                UPDATE Students 
+                SET FirstName = @FirstName, LastName = @LastName, Gender = @Gender, CourseId = @CourseId, IsActive = @IsActive
+                WHERE Id = @Id
+                """;
+            using var connection = new SqlConnection(_connectionString);
+            using var command = new SqlCommand(sql, connection);
+            command.Parameters.AddWithValue("@Id", id);
+            command.Parameters.AddWithValue("@FirstName", student.FirstName);
+            command.Parameters.AddWithValue("@LastName", student.LastName);
+            command.Parameters.AddWithValue("@Gender", student.Gender);
+            command.Parameters.AddWithValue("@CourseId", student.CourseId);
+            command.Parameters.AddWithValue("@IsActive", student.IsActive); // add the ability to undo the soft delete by updating the IsActive field
+            await connection.OpenAsync();
+            await command.ExecuteNonQueryAsync();
         }
 
         public async Task<List<Student>> GetAllAsync()
