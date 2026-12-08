@@ -60,7 +60,21 @@ namespace StudentRegistration.Mvc.Services
 
         public async Task<List<Student>> GetAllAsync()
         {
-            throw new NotImplementedException();
+            const string sql = """
+                SELECT Id, FirstName, LastName, Gender, CourseId 
+                FROM Students
+                WHERE IsActive = 1
+                """;
+            using var connection = new SqlConnection(_connectionString);
+            using var command = new SqlCommand(sql, connection);
+            await connection.OpenAsync();
+            using var reader = await command.ExecuteReaderAsync();
+            var students = new List<Student>();
+            while (await reader.ReadAsync())
+            {
+                students.Add(MapStudent(reader));
+            }
+            return students;
         }
 
         public async Task<Student> GetByIdAsync(int id)
