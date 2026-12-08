@@ -91,9 +91,20 @@ namespace StudentRegistration.Mvc.Services
             return students;
         }
 
-        public async Task<Student> GetByIdAsync(int id)
+        public async Task<Student?> GetByIdAsync(int id)
         {
-            throw new NotImplementedException();
+            const string sql = """
+                SELECT Id, FirstName, LastName, Gender, CourseId 
+                FROM Students
+                WHERE Id = @Id AND IsActive = 1
+                """;
+            using var connection = new SqlConnection(_connectionString);
+            using var command = new SqlCommand(sql, connection);
+            command.Parameters.AddWithValue("@Id", id);
+            
+            await connection.OpenAsync();
+            using var reader = await command.ExecuteReaderAsync();
+            return await reader.ReadAsync() ? MapStudent(reader) : null;
         }
     }
 }
