@@ -22,7 +22,11 @@ namespace StudentRegistration.Mvc.Services
         {
             course.Name = course.Name.Trim();
             course.Code = course.Code.Trim();
-            const string sql = "INSERT INTO Courses (Name, Code, DurationMonths) OUTPUT INSERTED.Id VALUES (@Name, @Code, @DurationMonths)";
+            const string sql = """
+                INSERT INTO Courses (Name, Code, DurationMonths) 
+                OUTPUT INSERTED.Id 
+                VALUES (@Name, @Code, @DurationMonths)
+                """;
             using var connection = new SqlConnection(_connectionString);
             using var command = new SqlCommand(sql, connection);
             command.Parameters.AddWithValue("@Name", course.Name);
@@ -36,7 +40,10 @@ namespace StudentRegistration.Mvc.Services
 
         public async Task DeleteCourseAsync(int id)
         {
-            const string sql = "DELETE FROM Courses WHERE Id = @Id";
+            const string sql = """
+                DELETE FROM Courses 
+                WHERE Id = @Id
+                """;
             using var connection = new SqlConnection(_connectionString);
             using var command = new SqlCommand(sql, connection);
             command.Parameters.AddWithValue("@Id", id);
@@ -48,7 +55,12 @@ namespace StudentRegistration.Mvc.Services
         {
             course.Name = course.Name.Trim();
             course.Code = course.Code.Trim();
-            const string sql = "UPDATE Courses SET Name = @Name, Code = @Code, DurationMonths = @DurationMonths WHERE Id = @Id";
+            const string sql = """
+                UPDATE Courses 
+                SET Name = @Name, Code = @Code, DurationMonths = @DurationMonths 
+                WHERE Id = @Id
+                """;
+                
             using var connection = new SqlConnection(_connectionString);
             using var command = new SqlCommand(sql, connection);
             command.Parameters.AddWithValue("@Id", id);
