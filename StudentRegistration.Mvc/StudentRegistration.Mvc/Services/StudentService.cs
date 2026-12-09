@@ -1,6 +1,7 @@
 ﻿using Microsoft.Data.SqlClient;
 using StudentRegistration.Mvc.Models;
 using StudentRegistration.Mvc.Services.Interfaces;
+using StudentRegistration.Mvc.Exceptions;
 namespace StudentRegistration.Mvc.Services
 {
     public class StudentService : IStudentService
@@ -33,10 +34,14 @@ namespace StudentRegistration.Mvc.Services
         {
             student.FirstName = student.FirstName.Trim();
             student.LastName = student.LastName.Trim();
+            student.Email = student.Email.Trim();
+            student.Phone = string.IsNullOrWhiteSpace(student.Phone) ? null : student.Phone.Trim();
+            student.Address = string.IsNullOrWhiteSpace(student.Address) ? null : student.Address.Trim();
+
             const string sql = """
-                INSERT INTO Students (FirstName, LastName, Email, Phone, Address, DateOfBirth, Gender, CourseId, EnrollmentDate, IsActive)
+                INSERT INTO Students (FirstName, LastName, Email, Phone, Address, DateOfBirth, Gender, CourseId)
                 OUTPUT INSERTED.Id 
-                VALUES (@FirstName, @LastName, @Email, @Phone, @Address, @DateOfBirth, @Gender, @CourseId, @EnrollmentDate, @IsActive)
+                VALUES (@FirstName, @LastName, @Email, @Phone, @Address, @DateOfBirth, @Gender, @CourseId)
                 """;
             using var connection = new SqlConnection(_connectionString);
             using var command = new SqlCommand(sql, connection);
@@ -48,10 +53,20 @@ namespace StudentRegistration.Mvc.Services
             command.Parameters.AddWithValue("@DateOfBirth", student.DateOfBirth);
             command.Parameters.AddWithValue("@Gender", student.Gender);
             command.Parameters.AddWithValue("@CourseId", student.CourseId);
-            command.Parameters.AddWithValue("@EnrollmentDate", student.EnrollmentDate);
-            command.Parameters.AddWithValue("@IsActive", student.IsActive);
             await connection.OpenAsync();
-            student.Id = (int)(await command.ExecuteScalarAsync())!;
+            try
+            {
+                student.Id = (int)(await command.ExecuteScalarAsync())!;
+            }
+            catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601) // Unique constraint violation
+            {
+                throw new ConflictException("Email", "A student with this email already exists.");
+            }
+            catch (SqlException ex) when (ex.Number == 547) // Foreign key violation
+            {
+                throw new ConflictException("CourseId", "The selected course does not exist.");
+            }
+
             student.IsActive = true; // New student will be active by default
             return student;
         }
@@ -67,21 +82,14 @@ namespace StudentRegistration.Mvc.Services
             using var command = new SqlCommand(sql, connection);
             command.Parameters.AddWithValue("@Id", id);
             await connection.OpenAsync();
-            try {
-                await command.ExecuteNonQueryAsync();
-            }
-            catch (SqlException ex) when (ex.Number == 547) // Foreign key violation
-            {
-                throw new InvalidOperationException("Cannot delete the student because they are enrolled in a course.", ex);
-            }
+            await command.ExecuteNonQueryAsync();
         }
 
         public async Task EditStudentAsync(int id, Student student)
         {
             const string sql = """
-                SELECT s.Id, s.FirstName, s.LastName, s.Email, s.Phone, s.Address, s.DateOfBirth, s.Gender, s.CourseId, s.IsActive, c.Name AS CourseName
-                FROM Students s
-                INNER JOIN Courses c ON s.CourseId = c.Id
+                UPDATE Students
+                SET FirstName = @FirstName, LastName = @LastName, Email = @Email, Phone = @Phone, Address = @Address, DateOfBirth = @DateOfBirth, Gender = @Gender, CourseId = @CourseId, IsActive = @IsActive
                 WHERE s.Id = @Id AND s.IsActive = 1 
                 """;
             using var connection = new SqlConnection(_connectionString);
@@ -95,7 +103,6 @@ namespace StudentRegistration.Mvc.Services
             command.Parameters.AddWithValue("@DateOfBirth", student.DateOfBirth);
             command.Parameters.AddWithValue("@Gender", student.Gender);
             command.Parameters.AddWithValue("@CourseId", student.CourseId);
-            command.Parameters.AddWithValue("@IsActive", student.IsActive); // add the ability to undo the soft delete by updating the IsActive field
             await connection.OpenAsync();
             await command.ExecuteNonQueryAsync();
         }
