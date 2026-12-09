@@ -68,7 +68,7 @@ namespace StudentRegistration.Mvc.Services
         public async Task EditStudentAsync(int id, Student student)
         {
             const string sql = """
-                SELECT s.Id, s.FirstName, s.LastName, s.Email, s.Phone, s.Address, s.DateOfBirth, s.Gender, s.CourseId, s.EnrollmentDate, s.IsActive, c.Name AS CourseName
+                SELECT s.Id, s.FirstName, s.LastName, s.Email, s.Phone, s.Address, s.DateOfBirth, s.Gender, s.CourseId, s.IsActive, c.Name AS CourseName
                 FROM Students s
                 INNER JOIN Courses c ON s.CourseId = c.Id
                 WHERE s.Id = @Id AND s.IsActive = 1 
@@ -78,6 +78,10 @@ namespace StudentRegistration.Mvc.Services
             command.Parameters.AddWithValue("@Id", id);
             command.Parameters.AddWithValue("@FirstName", student.FirstName);
             command.Parameters.AddWithValue("@LastName", student.LastName);
+            command.Parameters.AddWithValue("@Email", student.Email);
+            command.Parameters.AddWithValue("@Phone", student.Phone);
+            command.Parameters.AddWithValue("@Address", student.Address);
+            command.Parameters.AddWithValue("@DateOfBirth", student.DateOfBirth);
             command.Parameters.AddWithValue("@Gender", student.Gender);
             command.Parameters.AddWithValue("@CourseId", student.CourseId);
             command.Parameters.AddWithValue("@IsActive", student.IsActive); // add the ability to undo the soft delete by updating the IsActive field
