@@ -2,6 +2,7 @@
 using StudentRegistration.Mvc.Models;
 using StudentRegistration.Mvc.Services.Interfaces;
 using StudentRegistration.Mvc.Exceptions;
+using System.Data;
 namespace StudentRegistration.Mvc.Services
 {
     public class StudentService : IStudentService
@@ -127,16 +128,23 @@ namespace StudentRegistration.Mvc.Services
             }
         }
 
-        public async Task<List<Student>> GetAllAsync()
+        public async Task<List<Student>> GetAllAsync(string? search, int? courseId)
         {
             const string sql = """
                 SELECT s.Id, s.FirstName, s.LastName, s.Email, s.Phone, s.Address, s.DateOfBirth, s.Gender, s.CourseId, c.Name AS CourseName, s.EnrollmentDate, s.IsActive
                 FROM Students s
                 INNER JOIN Courses c ON s.CourseId = c.Id
                 WHERE s.IsActive = 1
+                AND (@CourseId IS NULL OR s.CourseId = @CourseId)
+                AND (@Search is NULL OR s.FirstName LIKE '%' + @Search + '%' 
+                OR s.LastName LIKE '%' + @Search + '%' 
+                OR s.Email LIKE '%' + @Search + '%'
+                ORDER BY s.FirstName, s.LastName
                 """;
             using var connection = new SqlConnection(_connectionString);
             using var command = new SqlCommand(sql, connection);
+            command.Parameters.AddWithValue("@CourseId", SqlDbType.Int).Value = (object?)courseId ?? DBNull.Value;
+            command.Parameters.AddWithValue("@Search", SqlDbType.NVarChar).Value = string.IsNullOrWhiteSpace(search) ? DBNull.Value : search.Trim();
             await connection.OpenAsync();
             using var reader = await command.ExecuteReaderAsync();
             var students = new List<Student>();
