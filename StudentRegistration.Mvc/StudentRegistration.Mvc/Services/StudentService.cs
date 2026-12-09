@@ -15,8 +15,13 @@ namespace StudentRegistration.Mvc.Services
             Id = reader.GetInt32(reader.GetOrdinal("Id")),
             FirstName = reader.GetString(reader.GetOrdinal("FirstName")),
             LastName = reader.GetString(reader.GetOrdinal("LastName")),
+            Email = reader.GetString(reader.GetOrdinal("Email")),
+            Phone = reader.GetString(reader.GetOrdinal("Phone")),
+            Address = reader.GetString(reader.GetOrdinal("Address")),
+            DateOfBirth = DateOnly.FromDateTime(reader.GetDateTime(reader.GetOrdinal("DateOfBirth"))),
             Gender = reader.GetString(reader.GetOrdinal("Gender")),
             CourseId = reader.GetInt32(reader.GetOrdinal("CourseId")),
+            EnrollmentDate = reader.GetDateTime(reader.GetOrdinal("EnrollmentDate")),
             IsActive = reader.GetBoolean(reader.GetOrdinal("IsActive"))
         };
         public async Task<Student> CreateStudentAsync(Student student)
@@ -43,8 +48,9 @@ namespace StudentRegistration.Mvc.Services
         public async Task DeleteStudentAsync(int id)
         {
             const string sql = """
-                DELETE FROM 
-                Students WHERE Id = @Id
+                UPDATE Students 
+                SET IsActive = 0
+                WHERE Id = @Id AND IsActive = 1
                 """;
             using var connection = new SqlConnection(_connectionString);
             using var command = new SqlCommand(sql, connection);
