@@ -62,7 +62,13 @@ namespace StudentRegistration.Mvc.Services
             using var command = new SqlCommand(sql, connection);
             command.Parameters.AddWithValue("@Id", id);
             await connection.OpenAsync();
-            await command.ExecuteNonQueryAsync();
+            try {
+                await command.ExecuteNonQueryAsync();
+            }
+            catch (SqlException ex) when (ex.Number == 547) // Foreign key violation
+            {
+                throw new InvalidOperationException("Cannot delete the student because they are enrolled in a course.", ex);
+            }
         }
 
         public async Task EditStudentAsync(int id, Student student)
