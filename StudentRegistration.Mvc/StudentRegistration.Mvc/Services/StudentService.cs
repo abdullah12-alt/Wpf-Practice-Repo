@@ -29,16 +29,22 @@ namespace StudentRegistration.Mvc.Services
             student.FirstName = student.FirstName.Trim();
             student.LastName = student.LastName.Trim();
             const string sql = """
-                INSERT INTO Students (FirstName, LastName, Gender, CourseId, IsActive)
+                INSERT INTO Students (FirstName, LastName, Email, Phone, Address, DateOfBirth, Gender, CourseId, EnrollmentDate, IsActive)
                 OUTPUT INSERTED.Id 
-                VALUES (@FirstName, @LastName, @Gender, @CourseId, @IsActive)
+                VALUES (@FirstName, @LastName, @Email, @Phone, @Address, @DateOfBirth, @Gender, @CourseId, @EnrollmentDate, @IsActive)
                 """;
             using var connection = new SqlConnection(_connectionString);
             using var command = new SqlCommand(sql, connection);
             command.Parameters.AddWithValue("@FirstName", student.FirstName);
             command.Parameters.AddWithValue("@LastName", student.LastName);
+            command.Parameters.AddWithValue("@Email", student.Email);
+            command.Parameters.AddWithValue("@Phone", student.Phone);
+            command.Parameters.AddWithValue("@Address", student.Address);
+            command.Parameters.AddWithValue("@DateOfBirth", student.DateOfBirth);
             command.Parameters.AddWithValue("@Gender", student.Gender);
             command.Parameters.AddWithValue("@CourseId", student.CourseId);
+            command.Parameters.AddWithValue("@EnrollmentDate", student.EnrollmentDate);
+            command.Parameters.AddWithValue("@IsActive", student.IsActive);
             await connection.OpenAsync();
             student.Id = (int)(await command.ExecuteScalarAsync())!;
             student.IsActive = true; // New student will be active by default
@@ -62,9 +68,10 @@ namespace StudentRegistration.Mvc.Services
         public async Task EditStudentAsync(int id, Student student)
         {
             const string sql = """
-                UPDATE Students 
-                SET FirstName = @FirstName, LastName = @LastName, Gender = @Gender, CourseId = @CourseId, IsActive = @IsActive
-                WHERE Id = @Id
+                SELECT s.Id, s.FirstName, s.LastName, s.Email, s.Phone, s.Address, s.DateOfBirth, s.Gender, s.CourseId, s.EnrollmentDate, s.IsActive, c.Name AS CourseName
+                FROM Students s
+                INNER JOIN Courses c ON s.CourseId = c.Id
+                WHERE s.Id = @Id AND s.IsActive = 1 
                 """;
             using var connection = new SqlConnection(_connectionString);
             using var command = new SqlCommand(sql, connection);
