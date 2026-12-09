@@ -82,7 +82,11 @@ namespace StudentRegistration.Mvc.Services
             using var command = new SqlCommand(sql, connection);
             command.Parameters.AddWithValue("@Id", id);
             await connection.OpenAsync();
-            await command.ExecuteNonQueryAsync();
+            int rowsAffected = await command.ExecuteNonQueryAsync();
+            if (rowsAffected == 0)
+            {
+                throw new NotFoundException($"Student with Id {id} not found or already inactive.");
+            }
         }
 
         public async Task EditStudentAsync(int id, Student student)
@@ -104,7 +108,23 @@ namespace StudentRegistration.Mvc.Services
             command.Parameters.AddWithValue("@Gender", student.Gender);
             command.Parameters.AddWithValue("@CourseId", student.CourseId);
             await connection.OpenAsync();
-            await command.ExecuteNonQueryAsync();
+            int rowsAffected;
+            try
+            {
+                rowsAffected = await command.ExecuteNonQueryAsync();
+            }
+            catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601) // Unique constraint violation
+            {
+                throw new ConflictException("Email", "A student with this email already exists.");
+            }
+            catch (SqlException ex) when (ex.Number == 547) // Foreign key violation
+            {
+                throw new ConflictException("CourseId", "The specified course does not exist.");
+            }
+            if (rowsAffected == 0)
+            {
+                throw new NotFoundException($"Student with Id {id} not found or already inactive.");
+            }
         }
 
         public async Task<List<Student>> GetAllAsync()
