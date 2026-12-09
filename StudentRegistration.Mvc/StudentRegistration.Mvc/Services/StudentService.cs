@@ -10,20 +10,25 @@ namespace StudentRegistration.Mvc.Services
         {
             _connectionString = configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not found.");
         }
-        private static Student MapStudent(SqlDataReader reader) => new Student
+        private static Student MapStudent(SqlDataReader reader)
         {
-            Id = reader.GetInt32(reader.GetOrdinal("Id")),
-            FirstName = reader.GetString(reader.GetOrdinal("FirstName")),
-            LastName = reader.GetString(reader.GetOrdinal("LastName")),
-            Email = reader.GetString(reader.GetOrdinal("Email")),
-            Phone = reader.GetString(reader.GetOrdinal("Phone")),
-            Address = reader.GetString(reader.GetOrdinal("Address")),
-            DateOfBirth = DateOnly.FromDateTime(reader.GetDateTime(reader.GetOrdinal("DateOfBirth"))),
-            Gender = reader.GetString(reader.GetOrdinal("Gender")),
-            CourseId = reader.GetInt32(reader.GetOrdinal("CourseId")),
-            EnrollmentDate = reader.GetDateTime(reader.GetOrdinal("EnrollmentDate")),
-            IsActive = reader.GetBoolean(reader.GetOrdinal("IsActive"))
-        };
+            int phoneIndex = reader.GetOrdinal("Phone");
+            int addressIndex = reader.GetOrdinal("Address");
+            return new Student
+            {
+                Id = reader.GetInt32(reader.GetOrdinal("Id")),
+                FirstName = reader.GetString(reader.GetOrdinal("FirstName")),
+                LastName = reader.GetString(reader.GetOrdinal("LastName")),
+                Email = reader.GetString(reader.GetOrdinal("Email")),
+                Phone = reader.IsDBNull(phoneIndex) ? null : reader.GetString(phoneIndex),
+                Address = reader.IsDBNull(addressIndex) ? null : reader.GetString(addressIndex),
+                DateOfBirth = DateOnly.FromDateTime(reader.GetDateTime(reader.GetOrdinal("DateOfBirth"))),
+                Gender = reader.GetString(reader.GetOrdinal("Gender")),
+                CourseId = reader.GetInt32(reader.GetOrdinal("CourseId")),
+                EnrollmentDate = reader.GetDateTime(reader.GetOrdinal("EnrollmentDate")),
+                IsActive = reader.GetBoolean(reader.GetOrdinal("IsActive"))
+            };
+        }
         public async Task<Student> CreateStudentAsync(Student student)
         {
             student.FirstName = student.FirstName.Trim();
