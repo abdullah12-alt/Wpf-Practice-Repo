@@ -130,9 +130,10 @@ namespace StudentRegistration.Mvc.Services
         public async Task<List<Student>> GetAllAsync()
         {
             const string sql = """
-                SELECT Id, FirstName, LastName, Gender, CourseId 
-                FROM Students
-                WHERE IsActive = 1
+                SELECT s.Id, s.FirstName, s.LastName, s.Email, s.Phone, s.Address, s.DateOfBirth, s.Gender, s.CourseId, c.Name AS CourseName, s.EnrollmentDate, s.IsActive
+                FROM Students s
+                INNER JOIN Courses c ON s.CourseId = c.Id
+                WHERE s.IsActive = 1
                 """;
             using var connection = new SqlConnection(_connectionString);
             using var command = new SqlCommand(sql, connection);
@@ -149,9 +150,10 @@ namespace StudentRegistration.Mvc.Services
         public async Task<Student?> GetByIdAsync(int id)
         {
             const string sql = """
-                SELECT Id, FirstName, LastName, Gender, CourseId 
-                FROM Students
-                WHERE Id = @Id AND IsActive = 1
+                SELECT s.Id, s.FirstName, s.LastName, s.Email, s.Phone, s.Address, s.DateOfBirth, s.Gender, s.CourseId, c.Name AS CourseName, s.EnrollmentDate, s.IsActive
+                FROM Students s
+                INNER JOIN Courses c ON s.CourseId = c.Id
+                WHERE s.Id = @Id AND s.IsActive = 1
                 """;
             using var connection = new SqlConnection(_connectionString);
             using var command = new SqlCommand(sql, connection);
