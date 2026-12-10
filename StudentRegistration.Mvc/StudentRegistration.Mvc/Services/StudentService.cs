@@ -93,6 +93,11 @@ namespace StudentRegistration.Mvc.Services
 
         public async Task EditStudentAsync(int id, Student student)
         {
+            student.FirstName = student.FirstName.Trim();
+            student.LastName = student.LastName.Trim();
+            student.Email = student.Email.Trim();
+            student.Phone = string.IsNullOrWhiteSpace(student.Phone) ? null : student.Phone.Trim();
+            student.Address = string.IsNullOrWhiteSpace(student.Address) ? null : student.Address.Trim();
             const string sql = """
                 UPDATE Students
                 SET FirstName = @FirstName, LastName = @LastName, Email = @Email, Phone = @Phone, Address = @Address, DateOfBirth = @DateOfBirth, Gender = @Gender, CourseId = @CourseId, IsActive = @IsActive
@@ -104,9 +109,9 @@ namespace StudentRegistration.Mvc.Services
             command.Parameters.AddWithValue("@FirstName", student.FirstName);
             command.Parameters.AddWithValue("@LastName", student.LastName);
             command.Parameters.AddWithValue("@Email", student.Email);
-            command.Parameters.AddWithValue("@Phone", student.Phone);
-            command.Parameters.AddWithValue("@Address", student.Address);
-            command.Parameters.AddWithValue("@DateOfBirth", student.DateOfBirth);
+            command.Parameters.AddWithValue("@Phone", (object?)student.Phone ?? DBNull.Value);
+            command.Parameters.AddWithValue("@Address", (object?)student.Address ?? DBNull.Value);
+            command.Parameters.AddWithValue("@DateOfBirth", (object?)student.DateOfBirth ?? DBNull.Value);
             command.Parameters.AddWithValue("@Gender", student.Gender);
             command.Parameters.AddWithValue("@CourseId", student.CourseId);
             await connection.OpenAsync();
