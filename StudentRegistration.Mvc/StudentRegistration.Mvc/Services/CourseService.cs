@@ -1,6 +1,8 @@
 ﻿using Microsoft.Data.SqlClient;
 using StudentRegistration.Mvc.Models;
 using StudentRegistration.Mvc.Services.Interfaces;
+using StudentRegistration.Mvc.Exceptions;
+
 namespace StudentRegistration.Mvc.Services
 {
     public class CourseService : ICourseService
@@ -48,7 +50,19 @@ namespace StudentRegistration.Mvc.Services
             using var command = new SqlCommand(sql, connection);
             command.Parameters.AddWithValue("@Id", id);
             await connection.OpenAsync();
-            await command.ExecuteNonQueryAsync();
+            int rowsAffected;
+            try
+            {
+                rowsAffected = await command.ExecuteNonQueryAsync();
+            }
+            catch (SqlException ex) when (ex.Number == 547) // Foreign key violation
+            {
+                throw new ConflictException("Student already enrolled.", "Cannot delete course with enrolled students.");
+            }
+            if (rowsAffected == 0)
+            {
+                throw new NotFoundException($"Course with Id {id} not found.");
+            }
         }
 
         public async Task EditCourseAsync(int id, Course course)
@@ -68,20 +82,17 @@ namespace StudentRegistration.Mvc.Services
             command.Parameters.AddWithValue("@Code", course.Code);
             command.Parameters.AddWithValue("@DurationMonths", course.DurationMonths);
             await connection.OpenAsync();
-            try
+            int rowsAffected = await command.ExecuteNonQueryAsync();
+            if (rowsAffected == 0)
             {
-                await command.ExecuteNonQueryAsync();
-            }
-            catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601)
-            {
-                throw new InvalidOperationException("A course with the same name or code already exists.", ex);
+                throw new NotFoundException($"Course with Id {id} not found.");
             }
         }
 
         public async Task<List<Course>> GetAllAsync()
         {
             const string sql = """
-                SELECT c.Id, c.Name, c.Code, c.DurationMonths 
+                SELECT c.Id, c.Name, c.Code, c.DurationMonths, 
                 COUNT(s.Id) AS StudentCount
                 FROM Courses c
                 LEFT JOIN Students s ON c.Id = s.CourseId AND s.isActive = 1
@@ -103,7 +114,7 @@ namespace StudentRegistration.Mvc.Services
         public async Task<Course?> GetByIdAsync(int id)
         {
             const string sql = """
-                SELECT c.Id, c.Name, c.Code, c.DurationMonths 
+                SELECT c.Id, c.Name, c.Code, c.DurationMonths, 
                 COUNT(s.Id) AS StudentCount 
                 FROM Courses c 
                 LEFT JOIN Students s ON c.Id = s.CourseId AND s.isActive = 1
