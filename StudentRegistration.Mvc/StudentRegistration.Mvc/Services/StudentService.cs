@@ -100,7 +100,7 @@ namespace StudentRegistration.Mvc.Services
             student.Address = string.IsNullOrWhiteSpace(student.Address) ? null : student.Address.Trim();
             const string sql = """
                 UPDATE Students
-                SET FirstName = @FirstName, LastName = @LastName, Email = @Email, Phone = @Phone, Address = @Address, DateOfBirth = @DateOfBirth, Gender = @Gender, CourseId = @CourseId, IsActive = @IsActive
+                SET FirstName = @FirstName, LastName = @LastName, Email = @Email, Phone = @Phone, Address = @Address, DateOfBirth = @DateOfBirth, Gender = @Gender, CourseId = @CourseId, IsActive = 1
                 WHERE Id = @Id AND IsActive = 1 
                 """;
             using var connection = new SqlConnection(_connectionString);
