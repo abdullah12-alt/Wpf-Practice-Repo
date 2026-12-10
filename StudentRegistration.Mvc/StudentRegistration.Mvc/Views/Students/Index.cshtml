@@ -1,0 +1,40 @@
+﻿@model List<Student>
+
+@if (!Model.Any())
+{
+    <p>No students available.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Student Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Date of Birth</th>
+                <th>Gender</th>
+                <th>Address</th>
+                <th>Course Name</th>
+                <th>Enrollment Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var student in Model)
+            {
+                <tr>
+                    <td>@student.FullName</td>
+                    <td>@student.Email</td>
+                    <td>@student.Phone</td>
+                    <td>@student.DateOfBirth</td>
+                    <td>@student.Gender</td>
+                    <td>@student.Address</td>
+                    <td>@student.CourseName</td>
+                    <td>@student.EnrollmentDate</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+@{
+}
