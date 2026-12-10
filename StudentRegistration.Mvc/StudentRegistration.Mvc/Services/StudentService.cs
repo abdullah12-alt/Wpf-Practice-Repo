@@ -101,7 +101,7 @@ namespace StudentRegistration.Mvc.Services
             const string sql = """
                 UPDATE Students
                 SET FirstName = @FirstName, LastName = @LastName, Email = @Email, Phone = @Phone, Address = @Address, DateOfBirth = @DateOfBirth, Gender = @Gender, CourseId = @CourseId, IsActive = @IsActive
-                WHERE Id = @Id AND s.IsActive = 1 
+                WHERE Id = @Id AND IsActive = 1 
                 """;
             using var connection = new SqlConnection(_connectionString);
             using var command = new SqlCommand(sql, connection);
@@ -144,13 +144,13 @@ namespace StudentRegistration.Mvc.Services
                 AND (@CourseId IS NULL OR s.CourseId = @CourseId)
                 AND (@Search is NULL OR s.FirstName LIKE '%' + @Search + '%' 
                 OR s.LastName LIKE '%' + @Search + '%' 
-                OR s.Email LIKE '%' + @Search + '%'
+                OR s.Email LIKE '%' + @Search + '%')
                 ORDER BY s.FirstName, s.LastName
                 """;
             using var connection = new SqlConnection(_connectionString);
             using var command = new SqlCommand(sql, connection);
-            command.Parameters.AddWithValue("@CourseId", SqlDbType.Int).Value = (object?)courseId ?? DBNull.Value;
-            command.Parameters.AddWithValue("@Search", SqlDbType.NVarChar).Value = string.IsNullOrWhiteSpace(search) ? DBNull.Value : search.Trim();
+            command.Parameters.AddWithValue("@CourseId", (object?)courseId ?? DBNull.Value);
+            command.Parameters.AddWithValue("@Search", string.IsNullOrWhiteSpace(search) ? (object?)DBNull.Value : search.Trim());
             await connection.OpenAsync();
             using var reader = await command.ExecuteReaderAsync();
             var students = new List<Student>();
