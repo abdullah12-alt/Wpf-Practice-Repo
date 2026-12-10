@@ -27,6 +27,7 @@ namespace StudentRegistration.Mvc.Services
                 DateOfBirth = DateOnly.FromDateTime(reader.GetDateTime(reader.GetOrdinal("DateOfBirth"))),
                 Gender = reader.GetString(reader.GetOrdinal("Gender")),
                 CourseId = reader.GetInt32(reader.GetOrdinal("CourseId")),
+                CourseName = reader.GetString(reader.GetOrdinal("CourseName")),
                 EnrollmentDate = reader.GetDateTime(reader.GetOrdinal("EnrollmentDate")),
                 IsActive = reader.GetBoolean(reader.GetOrdinal("IsActive"))
             };
@@ -49,9 +50,9 @@ namespace StudentRegistration.Mvc.Services
             command.Parameters.AddWithValue("@FirstName", student.FirstName);
             command.Parameters.AddWithValue("@LastName", student.LastName);
             command.Parameters.AddWithValue("@Email", student.Email);
-            command.Parameters.AddWithValue("@Phone", student.Phone);
-            command.Parameters.AddWithValue("@Address", student.Address);
-            command.Parameters.AddWithValue("@DateOfBirth", student.DateOfBirth);
+            command.Parameters.AddWithValue("@Phone", (object?)student.Phone ?? DBNull.Value);
+            command.Parameters.AddWithValue("@Address", (object?)student.Address ?? DBNull.Value);
+            command.Parameters.Add("@DateOfBirth", SqlDbType.Date).Value = student.DateOfBirth;
             command.Parameters.AddWithValue("@Gender", student.Gender);
             command.Parameters.AddWithValue("@CourseId", student.CourseId);
             await connection.OpenAsync();
@@ -95,7 +96,7 @@ namespace StudentRegistration.Mvc.Services
             const string sql = """
                 UPDATE Students
                 SET FirstName = @FirstName, LastName = @LastName, Email = @Email, Phone = @Phone, Address = @Address, DateOfBirth = @DateOfBirth, Gender = @Gender, CourseId = @CourseId, IsActive = @IsActive
-                WHERE s.Id = @Id AND s.IsActive = 1 
+                WHERE Id = @Id AND s.IsActive = 1 
                 """;
             using var connection = new SqlConnection(_connectionString);
             using var command = new SqlCommand(sql, connection);
