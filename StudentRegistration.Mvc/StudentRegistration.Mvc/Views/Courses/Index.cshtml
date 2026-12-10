@@ -1,0 +1,31 @@
+﻿@model List<Course>
+@if (!Model.Any())
+{
+    <p>No courses available.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Course Name</th>
+                <th>Course Code</th>
+                <th>Duration (Months)</th>
+                <th>Students Enrolled</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var course in Model)
+            {
+                <tr>
+                    <td>@course.Name</td>
+                    <td>@course.Code</td>
+                    <td>@course.DurationMonths</td>
+                    <td>@course.StudentCount</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+@{
+}
