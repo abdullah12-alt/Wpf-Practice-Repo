@@ -60,5 +60,28 @@ namespace StudentRegistration.Mvc.Controllers
             TempData["Success"] = "Course updated successfully";
             return RedirectToAction(nameof(Index));
         }
+        [HttpGet]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var course = await _courseService.GetByIdAsync(id);
+            if (course == null)
+            {
+                return NotFound();
+            }
+            return View(course);
+        }
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var course = await _courseService.GetByIdAsync(id);
+            if (course == null)
+            {
+                return NotFound();
+            }
+            await _courseService.DeleteCourseAsync(id);
+            TempData["Success"] = "Course deleted successfully";
+            return RedirectToAction(nameof(Index));
+        }
     }
 }
