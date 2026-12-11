@@ -6,6 +6,20 @@
 }
 else
 {
+    <form asp-action="Index" method="get" class="row g-2 mb-3">
+        <div class="col-md-5">
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Search by name or email" />
+        </div>
+        <div class="col-md-4">
+            <select name="courseId" asp-items="ViewBag.Courses" class="form-select">
+                <option value="">All courses</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary">Search</button>
+            <a asp-action="Index" class="btn btn-secondary">Clear</a>
+        </div>
+    </form>
     <table class="table">
         <thead>
             <tr>
