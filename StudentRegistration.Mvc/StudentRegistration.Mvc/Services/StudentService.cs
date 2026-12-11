@@ -142,9 +142,8 @@ namespace StudentRegistration.Mvc.Services
                 INNER JOIN Courses c ON s.CourseId = c.Id
                 WHERE s.IsActive = 1
                 AND (@CourseId IS NULL OR s.CourseId = @CourseId)
-                AND (@Search is NULL OR s.FirstName LIKE '%' + @Search + '%' 
-                OR s.LastName LIKE '%' + @Search + '%' 
-                OR s.Email LIKE '%' + @Search + '%')
+                AND (@Search is NULL OR (s.FirstName + ' ' + s.LastName LIKE '%' + @Search + '%' 
+                OR s.Email LIKE '%' + @Search + '%'))
                 ORDER BY s.FirstName, s.LastName
                 """;
             using var connection = new SqlConnection(_connectionString);
