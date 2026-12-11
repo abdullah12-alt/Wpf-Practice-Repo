@@ -44,5 +44,21 @@ namespace StudentRegistration.Mvc.Controllers
             }
             return View(course);
         }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, Course course)
+        {
+            if (id != course.Id)
+            {
+                return BadRequest();
+            }
+            if (!ModelState.IsValid)
+            {
+                return View(course);
+            }
+            await _courseService.EditCourseAsync(id, course);
+            TempData["Success"] = "Course updated successfully";
+            return RedirectToAction(nameof(Index));
+        }
     }
 }
