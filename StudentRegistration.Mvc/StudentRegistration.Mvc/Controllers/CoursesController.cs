@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using StudentRegistration.Mvc.Models;
 using StudentRegistration.Mvc.Services.Interfaces;
 
 namespace StudentRegistration.Mvc.Controllers
@@ -14,6 +15,25 @@ namespace StudentRegistration.Mvc.Controllers
         {
             var courses = await _courseService.GetAllAsync();
             return View(courses);
+        }
+        [HttpGet]
+        public async Task<IActionResult> Create()
+        {
+            await _courseService.GetAllAsync();
+            return View();
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(Course course)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(course);
+            }
+            await _courseService.CreateCourseAsync(course);
+            TempData["Success"] = "Course created successfully";
+            return RedirectToAction(nameof(Index));
+
         }
     }
 }
