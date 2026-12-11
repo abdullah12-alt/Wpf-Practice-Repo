@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using StudentRegistration.Mvc.Models;
+using StudentRegistration.Mvc.Exceptions;
 using StudentRegistration.Mvc.Services.Interfaces;
 
 namespace StudentRegistration.Mvc.Controllers
@@ -12,7 +14,7 @@ namespace StudentRegistration.Mvc.Controllers
         private async Task LoadCoursesAsync(int? selectedCourseId = null)
         {
             var courses = await _courseService.GetAllAsync();
-            ViewBag.Courses = new SelectList(courses, "Id", "Name", selectedCourseId);
+            ViewBag.Courses = new SelectList(courses, "Id", "Code", selectedCourseId);
         }
         public StudentsController(IStudentService studentService, ICourseService courseService)
         {
@@ -22,9 +24,35 @@ namespace StudentRegistration.Mvc.Controllers
         public async Task<IActionResult> Index(string? search, int? courseId)
         {
             var students = await _studentService.GetAllAsync(search, courseId);
-            ViewBag.Search = search;    
+            ViewBag.Search = search;
             await LoadCoursesAsync(courseId);
             return View(students);
+        }
+        [HttpGet]
+        public async Task<IActionResult> Create()
+        {
+            await LoadCoursesAsync();
+            return View();
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(Student student)
+        {
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    await _studentService.CreateStudentAsync(student);
+                    TempData["Success"] = "Student created successfully";
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (ConflictException ex)
+                {
+                    ModelState.AddModelError(string.Empty, ex.Message);
+                }
+            }
+            await LoadCoursesAsync(student.CourseId);
+            return View(student);
         }
     }
 }
