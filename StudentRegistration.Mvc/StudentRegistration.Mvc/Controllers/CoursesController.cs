@@ -19,7 +19,6 @@ namespace StudentRegistration.Mvc.Controllers
         [HttpGet]
         public async Task<IActionResult> Create()
         {
-            await _courseService.GetAllAsync();
             return View();
         }
         [HttpPost]
@@ -34,6 +33,16 @@ namespace StudentRegistration.Mvc.Controllers
             TempData["Success"] = "Course created successfully";
             return RedirectToAction(nameof(Index));
 
+        }
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var course = await _courseService.GetByIdAsync(id);
+            if (course == null)
+            {
+                return NotFound();
+            }
+            return View(course);
         }
     }
 }
