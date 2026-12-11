@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using StudentRegistration.Mvc.Exceptions;
 using StudentRegistration.Mvc.Models;
 using StudentRegistration.Mvc.Services.Interfaces;
 
@@ -17,7 +18,7 @@ namespace StudentRegistration.Mvc.Controllers
             return View(courses);
         }
         [HttpGet]
-        public async Task<IActionResult> Create()
+        public IActionResult Create()
         {
             return View();
         }
@@ -79,7 +80,15 @@ namespace StudentRegistration.Mvc.Controllers
             {
                 return NotFound();
             }
-            await _courseService.DeleteCourseAsync(id);
+            try
+            {
+                await _courseService.DeleteCourseAsync(id);
+            }
+            catch (ConflictException ex)
+            {
+                TempData["Error"] = ex.Message;
+                return RedirectToAction(nameof(Index));
+            }
             TempData["Success"] = "Course deleted successfully";
             return RedirectToAction(nameof(Index));
         }

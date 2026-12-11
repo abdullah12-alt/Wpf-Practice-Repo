@@ -3,7 +3,14 @@
 @{
     ViewData["Title"] = "Delete Course";
 }
-<h3>Are you sure you want to delete this course?</h3>
+<h3>Are you sure you want to delete @Model.Name?</h3>
+@if (Model.StudentCount > 0)
+{
+    <div class="alert alert-warning">
+        This course has @Model.StudentCount enrolled students. You cannot delete this course..
+    </div>
+}
+
 <form asp-action="Delete" method="post">
     <input type="hidden" asp-for="Id" />
     <button type="submit" value="Delete" class="btn btn-danger">Delete</button>
