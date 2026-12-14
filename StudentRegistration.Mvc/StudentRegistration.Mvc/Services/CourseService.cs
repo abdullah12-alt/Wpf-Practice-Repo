@@ -35,7 +35,14 @@ namespace StudentRegistration.Mvc.Services
             command.Parameters.AddWithValue("@Code", course.Code);
             command.Parameters.AddWithValue("@DurationMonths", course.DurationMonths);
             await connection.OpenAsync();
-            course.Id = (int)(await command.ExecuteScalarAsync())!;
+            try
+            {
+                course.Id = (int)(await command.ExecuteScalarAsync())!;
+            }
+            catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601)
+            {
+                throw new ConflictException("", "A course with this name or code already exists.");
+            }
             course.StudentCount = 0; // New course will have no students enrolled initially
             return course;
         }
@@ -82,7 +89,15 @@ namespace StudentRegistration.Mvc.Services
             command.Parameters.AddWithValue("@Code", course.Code);
             command.Parameters.AddWithValue("@DurationMonths", course.DurationMonths);
             await connection.OpenAsync();
-            int rowsAffected = await command.ExecuteNonQueryAsync();
+            int rowsAffected;
+            try
+            {
+                rowsAffected = await command.ExecuteNonQueryAsync();
+            }
+            catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601)
+            {
+                throw new ConflictException("", "A course with this name or code already exists.");
+            }
             if (rowsAffected == 0)
             {
                 throw new NotFoundException($"Course with Id {id} not found.");

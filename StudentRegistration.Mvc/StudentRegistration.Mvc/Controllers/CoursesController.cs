@@ -30,7 +30,15 @@ namespace StudentRegistration.Mvc.Controllers
             {
                 return View(course);
             }
-            await _courseService.CreateCourseAsync(course);
+            try
+            {
+                await _courseService.CreateCourseAsync(course);
+            }
+            catch (ConflictException ex)
+            {
+                ModelState.AddModelError(ex.FieldName, ex.Message);
+                return View(course);
+            }
             TempData["Success"] = "Course created successfully";
             return RedirectToAction(nameof(Index));
 
@@ -57,7 +65,19 @@ namespace StudentRegistration.Mvc.Controllers
             {
                 return View(course);
             }
-            await _courseService.EditCourseAsync(id, course);
+            try
+            {
+                await _courseService.EditCourseAsync(id, course);
+            }
+            catch (NotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (ConflictException ex)
+            {
+                ModelState.AddModelError(ex.FieldName, ex.Message);
+                return View(course);
+            }
             TempData["Success"] = "Course updated successfully";
             return RedirectToAction(nameof(Index));
         }
