@@ -42,10 +42,10 @@ else
                 <tr>
                     <td><a asp-action="Details" asp-route-id="@student.Id">@student.FullName</a></td>
                     <td>@student.Email</td>
-                    <td>@student.Phone</td>
+                    <td>@(student.Phone ?? "N/A")</td>
                     <td>@student.DateOfBirth</td>
                     <td>@student.Gender</td>
-                    <td>@student.Address</td>
+                    <td>@(student.Address ?? "N/A")</td>
                     <td>@student.CourseName</td>
                     <td>@student.EnrollmentDate</td>
                     <td>
