@@ -88,7 +88,16 @@ namespace StudentRegistration.Mvc.Controllers
                 await LoadCoursesAsync(student.CourseId);
                 return View(student);
             }
-            await _studentService.EditStudentAsync(id, student);
+            try
+            {
+                await _studentService.EditStudentAsync(id, student);
+            }
+            catch (ConflictException ex)
+            {
+                ModelState.AddModelError(ex.FieldName, ex.Message);
+                await LoadCoursesAsync(student.CourseId);
+                return View(student);
+            }
             TempData["Success"] = "Student updated successfully";
             return RedirectToAction(nameof(Index));
         }
