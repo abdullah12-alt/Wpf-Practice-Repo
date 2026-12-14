@@ -17,10 +17,12 @@ namespace StudentRegistration.Mvc.Controllers
             var courses = await _courseService.GetAllAsync();
             return View(courses);
         }
+        [HttpGet]
         public IActionResult Create()
         {
             return View();
         }
+        [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Course course)
         {
@@ -33,7 +35,7 @@ namespace StudentRegistration.Mvc.Controllers
             return RedirectToAction(nameof(Index));
 
         }
-        [ValidateAntiForgeryToken]
+        [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
             var course = await _courseService.GetByIdAsync(id);
@@ -43,6 +45,7 @@ namespace StudentRegistration.Mvc.Controllers
             }
             return View(course);
         }
+        [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Course course)
         {
@@ -58,6 +61,7 @@ namespace StudentRegistration.Mvc.Controllers
             TempData["Success"] = "Course updated successfully";
             return RedirectToAction(nameof(Index));
         }
+        [HttpGet]
         public async Task<IActionResult> Delete(int id)
         {
             var course = await _courseService.GetByIdAsync(id);
@@ -67,7 +71,7 @@ namespace StudentRegistration.Mvc.Controllers
             }
             return View(course);
         }
-        [ActionName("Delete")]
+        [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {

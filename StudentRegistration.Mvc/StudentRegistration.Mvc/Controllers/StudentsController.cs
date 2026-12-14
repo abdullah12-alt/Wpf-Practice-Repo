@@ -28,11 +28,13 @@ namespace StudentRegistration.Mvc.Controllers
             await LoadCoursesAsync(courseId);
             return View(students);
         }
+        [HttpGet]
         public async Task<IActionResult> Create()
         {
             await LoadCoursesAsync();
             return View();
         }
+        [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Student student)
         {
@@ -52,6 +54,7 @@ namespace StudentRegistration.Mvc.Controllers
             await LoadCoursesAsync(student.CourseId);
             return View(student);
         }
+        [HttpGet]
         public async Task<IActionResult> Details(int id)
         {
             var student = await _studentService.GetByIdAsync(id);
@@ -60,6 +63,34 @@ namespace StudentRegistration.Mvc.Controllers
                 return NotFound();
             }
             return View(student);
+        }
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var student = await _studentService.GetByIdAsync(id);
+            if (student == null)
+            {
+                return NotFound();
+            }
+            await LoadCoursesAsync(student.CourseId);
+            return View(student);
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, Student student)
+        {
+            if (id != student.Id)
+            {
+                return BadRequest();
+            }
+            if (!ModelState.IsValid)
+            {
+                await LoadCoursesAsync(student.CourseId);
+                return View(student);
+            }
+            await _studentService.EditStudentAsync(id, student);
+            TempData["Success"] = "Student updated successfully";
+            return RedirectToAction(nameof(Index));
         }
     }
 }
