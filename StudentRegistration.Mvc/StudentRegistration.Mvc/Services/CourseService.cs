@@ -95,7 +95,7 @@ namespace StudentRegistration.Mvc.Services
                 SELECT c.Id, c.Name, c.Code, c.DurationMonths, 
                 COUNT(s.Id) AS StudentCount
                 FROM Courses c
-                LEFT JOIN Students s ON c.Id = s.CourseId AND s.isActive = 1
+                LEFT JOIN Students s ON c.Id = s.CourseId
                 GROUP BY c.Id, c.Name, c.Code, c.DurationMonths
                 ORDER BY c.Name
                 """;
@@ -117,7 +117,7 @@ namespace StudentRegistration.Mvc.Services
                 SELECT c.Id, c.Name, c.Code, c.DurationMonths, 
                 COUNT(s.Id) AS StudentCount 
                 FROM Courses c 
-                LEFT JOIN Students s ON c.Id = s.CourseId AND s.isActive = 1
+                LEFT JOIN Students s ON c.Id = s.CourseId
                 WHERE c.Id = @Id 
                 GROUP BY c.Id, c.Name, c.Code, c.DurationMonths
                 """;

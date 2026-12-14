@@ -101,5 +101,36 @@ namespace StudentRegistration.Mvc.Controllers
             TempData["Success"] = "Student updated successfully";
             return RedirectToAction(nameof(Index));
         }
+        [HttpGet]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var student = await _studentService.GetByIdAsync(id);
+            if (student == null)
+            {
+                return NotFound();
+            }
+            return View(student);
+        }
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var student = await _studentService.GetByIdAsync(id);
+            if (student == null)
+            {
+                return NotFound();
+            }
+            try
+            {
+                await _studentService.DeleteStudentAsync(id);
+            }
+            catch (ConflictException ex)
+            {
+                TempData["Error"] = ex.Message;
+                return RedirectToAction(nameof(Index));
+            }
+            TempData["Success"] = "Student deleted successfully";
+            return RedirectToAction(nameof(Index));
+        }
     }
 }
