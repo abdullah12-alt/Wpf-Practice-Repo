@@ -28,13 +28,11 @@ namespace StudentRegistration.Mvc.Controllers
             await LoadCoursesAsync(courseId);
             return View(students);
         }
-        [HttpGet]
         public async Task<IActionResult> Create()
         {
             await LoadCoursesAsync();
             return View();
         }
-        [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Student student)
         {
@@ -52,6 +50,15 @@ namespace StudentRegistration.Mvc.Controllers
                 }
             }
             await LoadCoursesAsync(student.CourseId);
+            return View(student);
+        }
+        public async Task<IActionResult> Details(int id)
+        {
+            var student = await _studentService.GetByIdAsync(id);
+            if (student == null)
+            {
+                return NotFound();
+            }
             return View(student);
         }
     }
