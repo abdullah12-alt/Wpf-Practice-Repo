@@ -1,0 +1,61 @@
+﻿@model List<Student>
+
+@if (!Model.Any())
+{
+    <p>No students available.</p>
+}
+else
+{
+    <form asp-action="Index" method="get" class="row g-2 mb-3">
+        <div class="col-md-5">
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Search by name or email" />
+        </div>
+        <div class="col-md-4">
+            <select name="courseId" asp-items="ViewBag.Courses" class="form-select">
+                <option value="">All courses</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary">Search</button>
+            <a asp-action="Index" class="btn btn-secondary">Clear</a>
+        </div>
+    </form>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Student Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Date of Birth</th>
+                <th>Gender</th>
+                <th>Address</th>
+                <th>Course Name</th>
+                <th>Enrollment Date</th>
+                <th>
+                    <a asp-action="Create" class="btn btn-success">Add Student</a>
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var student in Model)
+            {
+                <tr>
+                    <td><a asp-action="Details" asp-route-id="@student.Id">@student.FullName</a></td>
+                    <td>@student.Email</td>
+                    <td>@(student.Phone ?? "N/A")</td>
+                    <td>@student.DateOfBirth</td>
+                    <td>@student.Gender</td>
+                    <td>@(student.Address ?? "N/A")</td>
+                    <td>@student.CourseName</td>
+                    <td>@student.EnrollmentDate</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@student.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@student.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+@{
+}
